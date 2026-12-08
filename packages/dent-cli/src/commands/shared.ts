@@ -1,4 +1,4 @@
-import { glob, readFile, stat } from 'node:fs/promises';
+import { glob, readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CommentStyle } from '@nsis/dent';
 import type { Command } from 'commander';
@@ -63,21 +63,41 @@ export function dentOptionsFrom(options: FormattingOptions): DentOptions {
 	};
 }
 
-export async function resolveFiles(patterns: string[]): Promise<string[]> {
-	const expanded: string[] = [];
+/**
+ * Expands every pattern on the command line. A pattern that matches nothing is returned in
+ * `unmatched`, so a renamed or misspelled script fails the run instead of being dropped.
+ */
+export async function resolveFiles(patterns: string[]): Promise<{ files: string[]; unmatched: string[] }> {
+	const files = new Set<string>();
+	const unmatched: string[] = [];
 
 	for (const pattern of patterns) {
-		try {
-			const s = await stat(pattern);
-			if (s.isDirectory()) {
-				expanded.push(join(pattern, '*.nsi'), join(pattern, '*.nsh'));
-				continue;
-			}
-		} catch {}
-		expanded.push(pattern);
+		const stats = await stat(pattern).catch(() => null);
+		let matches: string[];
+
+		if (stats === null) {
+			matches = await Array.fromAsync(glob(pattern, { cwd: process.cwd() }));
+		} else if (stats.isDirectory()) {
+			const names = await readdir(pattern);
+			matches = names
+				.filter((name) => name.endsWith('.nsi') || name.endsWith('.nsh'))
+				.map((name) => join(pattern, name));
+		} else {
+			// A path that exists is used as written: read as a glob, a name like `My [App].nsi`
+			// would match nothing.
+			matches = [pattern];
+		}
+
+		if (matches.length === 0) {
+			unmatched.push(pattern);
+		}
+
+		for (const match of matches) {
+			files.add(match);
+		}
 	}
 
-	return Array.fromAsync(glob(expanded, { cwd: process.cwd() }));
+	return { files: [...files], unmatched };
 }
 
 const BOM = '\uFEFF';
@@ -126,19 +146,22 @@ export async function loadScript(file: string): Promise<string | null> {
 export async function processFiles(
 	patterns: string[],
 	check: (input: string) => string | null,
-	emptyExitCode: number,
 	onFile: (file: string, result: string | null, rawContents: string, duration: number) => Promise<void> | void,
 	onError: (file: string, error: unknown, duration: number) => void,
 ): Promise<{ duration: number; failures: number }> {
-	const files = await resolveFiles(patterns);
+	const { files, unmatched } = await resolveFiles(patterns);
+
+	for (const pattern of unmatched) {
+		logger.error(`No file matches ${blue(pattern)}.`);
+	}
 
 	if (files.length === 0) {
 		logger.error('No valid input files provided, exiting.');
-		process.exit(emptyExitCode);
+		process.exit(2);
 	}
 
 	const outerStartTime = performance.now();
-	let failures = 0;
+	let failures = unmatched.length;
 
 	for (const file of files) {
 		const startTime = performance.now();

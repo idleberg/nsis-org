@@ -57,7 +57,6 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 	const { duration, failures } = await processFiles(
 		patterns,
 		check,
-		1,
 		async (file, result, rawContents, dur) => {
 			if (options.write) {
 				if (result === null) {

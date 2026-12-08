@@ -115,14 +115,14 @@ describe('format action', () => {
 		expect(exit).toHaveBeenCalledWith(2);
 	});
 
-	it('exits with code 1 when no input files match', async () => {
+	it('exits with code 2 when a pattern matches nothing', async () => {
 		const exit = vi
 			.spyOn(process, 'exit')
 			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 
 		await buildRoot().parseAsync(['format', join(dir, '*.nope')], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(exit).toHaveBeenCalledWith(2);
 	});
 });
 
