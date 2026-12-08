@@ -9,7 +9,7 @@
 		"test": "playwright test --tsconfig tsconfig.e2e.json"
 	},
 	"devDependencies": {
-		"@astrojs/svelte": "^9.1.0",
+		"@astrojs/svelte": "^9.1.6",
 		"@codemirror/commands": "catalog:",
 		"@codemirror/language": "catalog:",
 		"@codemirror/state": "catalog:",
@@ -30,14 +30,14 @@
 		"@nsis/textmate": "workspace:*",
 		"@nsis/twinkleplop": "workspace:*",
 		"@playwright/test": "catalog:",
-		"@tailwindcss/vite": "^4.3.3",
+		"@tailwindcss/vite": "^4.3.5",
 		"@twinkleplop/theme-atom-one": "catalog:",
-		"astro": "7.4.1",
+		"astro": "7.4.14",
 		"highlight.js": "catalog:",
 		"prismjs": "catalog:",
 		"shiki": "catalog:",
 		"svelte": "catalog:",
-		"tailwindcss": "^4.3.3",
+		"tailwindcss": "^4.3.5",
 		"tree-sitter-nsis": "catalog:",
 		"vite": "catalog:"
 	}
