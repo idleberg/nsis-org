@@ -1,5 +1,11 @@
 # @nsis/dent
 
+## 0.17.1
+
+### Patch Changes
+
+- dad51dc: block comments after a label are kept
+
 ## 0.17.0
 
 ### Minor Changes
