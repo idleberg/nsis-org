@@ -37,11 +37,11 @@ BlockComment
   { return { type: 'comment', style: 'block', value: rebaseBlockComment(value, indent) }; }
 
 QuotedLabelLine
-  = _ "\"" label:$((!(":\"") [^"])*) ":\"" !":" trailing:TrailingComment? _ LineEnd
+  = _ "\"" label:$((!(":\"") [^"])*) ":\"" !":" trailing:LabelComment? _ LineEnd
   { return { type: 'label', name: label, comment: trailing ?? undefined }; }
 
 LabelLine
-  = _ label:$(LabelSegment+) ":" !":" trailing:TrailingComment? _ LineEnd
+  = _ label:$(LabelSegment+) ":" !":" trailing:LabelComment? _ LineEnd
   { return { type: 'label', name: label, comment: trailing ?? undefined }; }
 
 LabelWithInstruction
@@ -114,6 +114,12 @@ BareToken
 TrailingComment
   = _ style:("#" / ";") value:$[^\r\n]*
   { return { style: style === '#' ? 'hash' : 'semicolon', value: value.trim() }; }
+
+// A label may also end in a one-line block comment; it is kept verbatim (spec §11.2).
+LabelComment
+  = TrailingComment
+  / _ "/*" value:$(!"*/" [^\r\n])* "*/"
+  { return { style: 'block', value }; }
 
 // --- Primitives ---
 

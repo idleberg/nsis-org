@@ -316,6 +316,12 @@ test('Label with trailing comment', () => {
 	expect(node.comment?.style).toBe('semicolon');
 });
 
+test('Label with trailing block comment', () => {
+	expect(parse('done: /* c */\n')).toEqual([
+		{ type: 'label', name: 'done', comment: { style: 'block', value: ' c ' } },
+	]);
+});
+
 test('Label with instruction on same line', () => {
 	const nodes = parse('Start: MessageBox MB_OK "Start:"\n');
 	expect(nodes.length).toBe(2);

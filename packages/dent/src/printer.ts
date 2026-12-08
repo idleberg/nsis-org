@@ -174,6 +174,10 @@ function printInstruction(node: InstructionNode, level: number, options: Printer
 }
 
 function printTrailingComment(comment: Comment, options: PrinterOptions): string {
+	if (comment.style === 'block') {
+		return `/*${comment.value}*/`;
+	}
+
 	return markedComment(comment.style, comment.value, options);
 }
 
