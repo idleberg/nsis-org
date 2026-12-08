@@ -36,7 +36,7 @@ catalog:
   "@sveltejs/vite-plugin-svelte": ^7.3.1
   "@twinkleplop/core": ^0.3.1
   "@twinkleplop/theme-atom-one": ^0.2.4
-  "@types/node": ^26.6.5
+  "@types/node": ^26.6.11
   "@valibot/to-json-schema": ^1.8.0
   "@vitest/browser-playwright": ^5.0.5
   "@vitest/browser": ^5.0.5
