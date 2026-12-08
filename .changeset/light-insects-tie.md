@@ -1,4 +1,4 @@
---
+---
 "@nsis/dent-spec": patch
 
 ---
