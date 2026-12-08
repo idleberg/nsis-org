@@ -394,4 +394,4 @@ Examples: `cases/comments/block-indent`, `cases/comments/block-indent-uneven`,
 A label is printed at the current indentation level, immediately followed by `:`. Consecutive
 labels stay adjacent (§7.1).
 
-Examples: `cases/labels/aliases`, `cases/labels/spacing`.
+Examples: `cases/labels/aliases`, `cases/labels/spacing`, `cases/labels/trailing-block-comment`.
