@@ -48,6 +48,29 @@ test('normalizeQuotes: escapes for double when all quote types present', () => {
 	expect(result[result.length - 1]).toBe('"');
 });
 
+// Every mix of `"`, `'` and backtick in the content, for both preferences.
+test.each([
+	['a', false, '"a"'],
+	['a"', false, `'a"'`],
+	["a'", false, `"a'"`],
+	['a`', false, '"a`"'],
+	[`a"'`, false, `\`a"'\``],
+	['a"`', false, `'a"\`'`],
+	["a'`", false, `"a'\`"`],
+	[`a"'\``, false, `"a$\\"'\`"`],
+	['a', true, "'a'"],
+	['a"', true, `'a"'`],
+	["a'", true, `"a'"`],
+	['a`', true, "'a`'"],
+	[`a"'`, true, `\`a"'\``],
+	['a"`', true, `'a"\`'`],
+	["a'`", true, `"a'\`"`],
+	[`a"'\``, true, `"a$\\"'\`"`],
+])('normalizeQuotes: content %s with singleQuote=%s becomes %s', (content, singleQuote, expected) => {
+	const input = `"${content.replaceAll('"', '$\\"')}"`;
+	expect(normalizeQuotes(input, singleQuote)).toBe(expected);
+});
+
 test('normalizeQuotes: unescapes $\\" before re-quoting', () => {
 	expect(normalizeQuotes('"say $\\"hi$\\""', true)).toBe('\'say "hi"\'');
 });

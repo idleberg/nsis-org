@@ -741,6 +741,12 @@ test('Print width 0 disables wrapping', () => {
 	expect(result).toBe('MessageBox MB_OK "A long string value" IDYES true IDNO false\n');
 });
 
+test('Print width 0 spaces arithmetic operators like wrapped lines do', () => {
+	const { format } = createFormatter({ printWidth: 0 });
+	expect(format('intop $0 $1|$2 ; or\n')).toBe('IntOp $0 $1 | $2 ; or\n');
+	expect(format('IntPtrOp $0 $1||$2\n')).toBe('IntPtrOp $0 $1 || $2\n');
+});
+
 test('Line wrapping is idempotent', () => {
 	const { format } = createFormatter({ printWidth: 40 });
 	const input = 'MessageBox MB_OK "A long string value" IDYES true IDNO false\n';

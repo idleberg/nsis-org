@@ -156,21 +156,9 @@ function printInstruction(node: InstructionNode, level: number, options: Printer
 	const isArithmetic = isArithmeticKeyword(kwLower);
 	const args = normalizeInstructionArgs(node.args, node.keyword, options.singleQuote);
 	const indent = indentStr(level, options);
+	const trailing = node.comment ? printTrailingComment(node.comment, options) : undefined;
 
-	if (options.printWidth > 0 && args.length > 0) {
-		const trailing = node.comment ? printTrailingComment(node.comment, options) : undefined;
-		return wrapInstruction(keyword, args, trailing, indent, isArithmetic, options);
-	}
-
-	const joined = joinInstructionArgs(args, node.keyword);
-	const parts = args.length > 0 ? `${keyword} ${joined}` : keyword;
-	let line = `${indent}${parts}`;
-
-	if (node.comment) {
-		line += ` ${printTrailingComment(node.comment, options)}`;
-	}
-
-	return line;
+	return wrapInstruction(keyword, args, trailing, indent, isArithmetic, options);
 }
 
 function printTrailingComment(comment: Comment, options: PrinterOptions): string {
@@ -195,11 +183,12 @@ function wrapInstruction(
 	isArithmetic: boolean,
 	options: PrinterOptions,
 ): string {
-	const joinFn = (tokens: string[]) => (isArithmetic ? tokens.join(' ') : joinInstructionArgs(tokens, keyword));
-	const joined = joinFn(args);
-	const singleLine = args.length > 0 ? `${indent}${keyword} ${joined}` : `${indent}${keyword}`;
+	// Print width 0 disables wrapping: the same line builder with no limit.
+	const maxWidth = options.printWidth > 0 ? options.printWidth : Number.POSITIVE_INFINITY;
+	const singleLine =
+		args.length > 0 ? `${indent}${keyword} ${joinInstructionArgs(args, keyword)}` : `${indent}${keyword}`;
 	// A trailing comment does not count toward the width (§10).
-	if (width(singleLine) <= options.printWidth) {
+	if (width(singleLine) <= maxWidth) {
 		return trailingComment ? `${singleLine} ${trailingComment}` : singleLine;
 	}
 
@@ -209,7 +198,7 @@ function wrapInstruction(
 
 	for (const arg of isArithmetic ? args : groupPipes(args)) {
 		const candidate = `${current} ${arg}`;
-		if (width(candidate) + 2 > options.printWidth && width(current) > width(indent)) {
+		if (width(candidate) + 2 > maxWidth && width(current) > width(indent)) {
 			resultLines.push(`${current} \\`);
 			current = `${contIndent}${arg}`;
 		} else {
