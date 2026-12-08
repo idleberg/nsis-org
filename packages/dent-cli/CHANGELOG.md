@@ -1,5 +1,15 @@
 # @nsis/dent-cli
 
+## 0.10.7
+
+### Patch Changes
+
+- dad51dc: - fail on files and glob patterns that match nothing.
+  - warn that --write is ignored when formatting stdin.
+  - drop color codes from logs written outside a terminal, such as a file or a pipe.
+- Updated dependencies [dad51dc]
+  - @nsis/dent@0.17.1
+
 ## 0.10.6
 
 ### Patch Changes

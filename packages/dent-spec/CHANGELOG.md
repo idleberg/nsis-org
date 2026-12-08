@@ -1,5 +1,12 @@
 # @nsis/dent-spec
 
+## 0.1.1
+
+### Patch Changes
+
+- dad51dc: add a case for unknown keywords that start with a known one
+- dad51dc: add case for a block comment after a label
+
 ## 0.1.0
 
 ### Minor Changes

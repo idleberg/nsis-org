@@ -55,7 +55,7 @@
 		"access": "public"
 	},
 	"devDependencies": {
-		"@nsis/dent-spec": "0.1.0",
+		"@nsis/dent-spec": "0.1.1",
 		"@vitest/browser": "catalog:",
 		"@vitest/browser-playwright": "catalog:",
 		"playwright": "catalog:",
