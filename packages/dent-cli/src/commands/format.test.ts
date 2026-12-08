@@ -151,6 +151,18 @@ describe('format stdin', () => {
 		expect(written).toBe(FORMATTED);
 	});
 
+	it('warns that --write is ignored with stdin and still prints to stdout', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNFORMATTED);
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+		await buildRoot().parseAsync(['format', '--write'], { from: 'user' });
+
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('--write'));
+		const written = stdout.mock.calls.map((call) => call[0]).join('');
+		expect(written).toBe(FORMATTED);
+	});
+
 	it('passes through already-formatted stdin unchanged', async () => {
 		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
 		vi.spyOn(shared, 'readStdin').mockResolvedValue(FORMATTED);

@@ -36,6 +36,9 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 	const check = keepBom(createFormatter(dentOptionsFrom(options)).check);
 
 	if (!patterns.length && hasStdin()) {
+		if (options.write) {
+			logger.warn('the "--write" option is ignored when reading from stdin.');
+		}
 		const rawContents = await readStdin();
 		try {
 			const result = check(rawContents);
