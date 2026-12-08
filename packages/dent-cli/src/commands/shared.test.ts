@@ -71,8 +71,8 @@ describe('resolveFiles', () => {
 		const file = join(dir, 'a.nsi');
 		await writeFile(file, '');
 
-		const files = await resolveFiles([file]);
-		expect(files).toContain(file);
+		const { files } = await resolveFiles([file]);
+		expect(files).toEqual([file]);
 	});
 
 	it('expands glob patterns', async () => {
@@ -80,13 +80,18 @@ describe('resolveFiles', () => {
 		await writeFile(join(dir, 'b.nsi'), '');
 		await writeFile(join(dir, 'c.txt'), '');
 
-		const files = await resolveFiles([join(dir, '*.nsi')]);
+		const { files } = await resolveFiles([join(dir, '*.nsi')]);
 		expect(files).toHaveLength(2);
 	});
 
-	it('returns an empty array for a pattern that matches nothing', async () => {
-		const files = await resolveFiles([join(dir, '*.nope')]);
-		expect(files).toEqual([]);
+	it('returns a pattern that matches nothing as unmatched', async () => {
+		const pattern = join(dir, '*.nope');
+		expect(await resolveFiles([pattern])).toEqual({ files: [], unmatched: [pattern] });
+	});
+
+	it('returns a missing file as unmatched', async () => {
+		const file = join(dir, 'missing.nsi');
+		expect(await resolveFiles([file])).toEqual({ files: [], unmatched: [file] });
 	});
 
 	it('expands a directory to *.nsi and *.nsh files inside it', async () => {
@@ -94,7 +99,7 @@ describe('resolveFiles', () => {
 		await writeFile(join(dir, 'b.nsh'), '');
 		await writeFile(join(dir, 'c.txt'), '');
 
-		const files = await resolveFiles([dir]);
+		const { files } = await resolveFiles([dir]);
 		expect(files).toHaveLength(2);
 		expect(files.some((f) => f.endsWith('a.nsi'))).toBe(true);
 		expect(files.some((f) => f.endsWith('b.nsh'))).toBe(true);
@@ -223,7 +228,6 @@ describe('processFiles', () => {
 		await processFiles(
 			[a, b],
 			(_input) => null,
-			1,
 			(file) => {
 				visited.push(file);
 			},
@@ -243,7 +247,6 @@ describe('processFiles', () => {
 		await processFiles(
 			[txt, nsi],
 			() => null,
-			1,
 			(file) => {
 				visited.push(file);
 			},
@@ -251,6 +254,27 @@ describe('processFiles', () => {
 		);
 
 		expect(visited).toEqual([nsi]);
+	});
+
+	it('skips non-NSIS files picked up by a pattern', async () => {
+		const txt = join(dir, 'readme.txt');
+		const nsi = join(dir, 'a.nsi');
+		await writeFile(txt, 'hello');
+		await writeFile(nsi, 'Name "test"\n');
+
+		const visited: string[] = [];
+		const { failures } = await processFiles(
+			[join(dir, '*')],
+			() => null,
+			(file) => {
+				visited.push(file);
+			},
+			() => {},
+		);
+
+		expect(visited).toEqual([nsi]);
+		expect(failures).toBe(0);
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('not an NSIS script'));
 	});
 
 	it('calls onError and continues when check throws', async () => {
@@ -267,7 +291,6 @@ describe('processFiles', () => {
 				if (input === 'bad') throw new Error('parse fail');
 				return null;
 			},
-			1,
 			(file) => {
 				visited.push(file);
 			},
@@ -280,20 +303,19 @@ describe('processFiles', () => {
 		expect(visited).toEqual([b]);
 	});
 
-	it('exits with the configured code when no files match', async () => {
+	it('exits 2 when a folder holds no scripts', async () => {
 		const exit = vi
 			.spyOn(process, 'exit')
 			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 
 		await processFiles(
-			[join(dir, '*.nope')],
+			[dir],
 			() => null,
-			42,
 			() => {},
 			() => {},
 		);
 
-		expect(exit).toHaveBeenCalledWith(42);
+		expect(exit).toHaveBeenCalledWith(2);
 	});
 
 	it('returns elapsed duration', async () => {
@@ -303,7 +325,6 @@ describe('processFiles', () => {
 		const { duration } = await processFiles(
 			[file],
 			() => null,
-			1,
 			() => {},
 			() => {},
 		);
@@ -320,7 +341,6 @@ describe('processFiles', () => {
 		await processFiles(
 			[file],
 			() => 'Name "y"\n',
-			1,
 			(_file, result, rawContents) => {
 				capturedResult = result;
 				capturedRaw = rawContents;

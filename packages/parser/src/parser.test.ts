@@ -233,7 +233,7 @@ test('BOM prefix is stripped', () => {
 	expect(instr.args).toEqual(['"שלום"']);
 });
 
-// --- Strict keyword validation ---
+// --- Unknown keywords ---
 
 test('Unknown keyword is kept as written', () => {
 	expect(parse('FooBar "arg"\n')).toEqual([{ type: 'instruction', keyword: 'FooBar', args: ['"arg"'] }]);
@@ -241,6 +241,14 @@ test('Unknown keyword is kept as written', () => {
 
 test('Unknown compiler command is kept as written', () => {
 	expect(parse('!foobar "arg"\n')).toEqual([{ type: 'instruction', keyword: '!foobar', args: ['"arg"'] }]);
+});
+
+test('Unknown keyword starting with a known one is one word', () => {
+	expect(parse('Section_x "arg"\n')).toEqual([{ type: 'instruction', keyword: 'Section_x', args: ['"arg"'] }]);
+});
+
+test('Unknown compiler command starting with a known one is one word', () => {
+	expect(parse('!if1\n')).toEqual([{ type: 'instruction', keyword: '!if1', args: [] }]);
 });
 
 // --- Error locations ---
@@ -306,6 +314,12 @@ test('Label with trailing comment', () => {
 	expect(node.type).toBe('label');
 	expect(node.name).toBe('done');
 	expect(node.comment?.style).toBe('semicolon');
+});
+
+test('Label with trailing block comment', () => {
+	expect(parse('done: /* c */\n')).toEqual([
+		{ type: 'label', name: 'done', comment: { style: 'block', value: ' c ' } },
+	]);
 });
 
 test('Label with instruction on same line', () => {

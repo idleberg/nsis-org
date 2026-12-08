@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
@@ -157,6 +157,48 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', '--diff', '--silent', file], { from: 'user' });
 
 		expect(logger.log).not.toHaveBeenCalled();
+	});
+
+	it('exits 2 when a named file does not exist, even when others pass', async () => {
+		const file = join(dir, 'clean.nsi');
+		const typo = join(dir, 'typo.nsi');
+		await writeFile(file, FORMATTED);
+
+		await buildRoot().parseAsync(['check', file, typo], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('typo.nsi'));
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it('exits 2 when a pattern matches nothing, even when others pass', async () => {
+		const file = join(dir, 'clean.nsi');
+		await writeFile(file, FORMATTED);
+
+		await buildRoot().parseAsync(['check', file, join(dir, '*.nsh')], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('*.nsh'));
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it('checks a file with brackets in its name', async () => {
+		const file = join(dir, 'My [App].nsi');
+		await writeFile(file, UNFORMATTED);
+
+		await buildRoot().parseAsync(['check', file], { from: 'user' });
+
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('has issues'));
+		expect(exit.mock.calls[0]).toEqual([1]);
+	});
+
+	it('checks a folder with brackets in its name', async () => {
+		const folder = join(dir, 'My [App]');
+		await mkdir(folder);
+		await writeFile(join(folder, 'x.nsi'), UNFORMATTED);
+
+		await buildRoot().parseAsync(['check', folder], { from: 'user' });
+
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('has issues'));
+		expect(exit.mock.calls[0]).toEqual([1]);
 	});
 
 	it('exits 2 when no input files match', async () => {

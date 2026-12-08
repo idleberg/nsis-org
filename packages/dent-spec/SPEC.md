@@ -236,7 +236,8 @@ error. An unrecognised keyword has no block role (§5.2).
 > **Note:** Rejecting unknown commands is makensis's job; a formatter that did so would need a new
 > release for every command makensis adds.
 
-Examples: `cases/casing/unknown-keywords`, `cases/casing/unknown-compiler-commands`.
+Examples: `cases/casing/unknown-keywords`, `cases/casing/unknown-compiler-commands`,
+`cases/casing/unknown-keywords-with-known-prefix`.
 
 ## 7. Blank lines
 
@@ -394,4 +395,4 @@ Examples: `cases/comments/block-indent`, `cases/comments/block-indent-uneven`,
 A label is printed at the current indentation level, immediately followed by `:`. Consecutive
 labels stay adjacent (§7.1).
 
-Examples: `cases/labels/aliases`, `cases/labels/spacing`.
+Examples: `cases/labels/aliases`, `cases/labels/spacing`, `cases/labels/trailing-block-comment`.

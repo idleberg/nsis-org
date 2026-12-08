@@ -24,33 +24,12 @@ export function normalizeQuotes(arg: string, singleQuote: boolean): string {
 	const stripped = stripQuoteDelimiters(arg);
 	if (!stripped) return arg;
 
-	const [, inner] = stripped;
-	const target = singleQuote ? "'" : '"';
-	const content = unescapeInner(inner);
+	const content = unescapeInner(stripped[1]);
+	const preferred = singleQuote ? "'" : '"';
+	const other = singleQuote ? '"' : "'";
 
-	const hasDouble = content.includes('"');
-	const hasSingle = content.includes("'");
-	const hasBacktick = content.includes('`');
-
-	if (!hasDouble && !hasSingle) {
-		return target === '"' ? `"${content}"` : `'${content}'`;
-	}
-
-	const hasTarget = target === '"' ? hasDouble : hasSingle;
-
-	if (!hasTarget) {
-		return target === '"' ? `"${content}"` : `'${content}'`;
-	}
-
-	const alt = target === '"' ? "'" : '"';
-	const hasAlt = alt === '"' ? hasDouble : hasSingle;
-
-	if (!hasAlt) {
-		return alt === '"' ? `"${content}"` : `'${content}'`;
-	}
-
-	if (!hasBacktick) {
-		return `\`${content}\``;
+	for (const quote of [preferred, other, '`']) {
+		if (!content.includes(quote)) return `${quote}${content}${quote}`;
 	}
 
 	return `"${escapeForDouble(content)}"`;

@@ -81,7 +81,6 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 	const { duration, failures } = await processFiles(
 		patterns,
 		check,
-		2,
 		async (file, result, rawContents, dur) => {
 			if (result === null) {
 				unchanged++;

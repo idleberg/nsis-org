@@ -115,14 +115,14 @@ describe('format action', () => {
 		expect(exit).toHaveBeenCalledWith(2);
 	});
 
-	it('exits with code 1 when no input files match', async () => {
+	it('exits with code 2 when a pattern matches nothing', async () => {
 		const exit = vi
 			.spyOn(process, 'exit')
 			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 
 		await buildRoot().parseAsync(['format', join(dir, '*.nope')], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(exit).toHaveBeenCalledWith(2);
 	});
 });
 
@@ -147,6 +147,18 @@ describe('format stdin', () => {
 
 		await buildRoot().parseAsync(['format'], { from: 'user' });
 
+		const written = stdout.mock.calls.map((call) => call[0]).join('');
+		expect(written).toBe(FORMATTED);
+	});
+
+	it('warns that --write is ignored with stdin and still prints to stdout', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNFORMATTED);
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+		await buildRoot().parseAsync(['format', '--write'], { from: 'user' });
+
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('--write'));
 		const written = stdout.mock.calls.map((call) => call[0]).join('');
 		expect(written).toBe(FORMATTED);
 	});

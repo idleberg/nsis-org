@@ -1,7 +1,8 @@
 import { parse as peggyParse } from './grammar.js';
 
 export type Comment = {
-	style: 'hash' | 'semicolon';
+	/** Only a label's trailing comment can be `block`. */
+	style: 'hash' | 'semicolon' | 'block';
 	value: string;
 };
 
