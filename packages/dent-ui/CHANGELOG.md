@@ -1,5 +1,12 @@
 # @nsis/dent-ui
 
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies [c46c787]
+  - @nsis/ardent-wasm@0.1.1
+
 ## 0.4.2
 
 ### Patch Changes
