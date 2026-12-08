@@ -39,10 +39,6 @@ jobs:
         env:
           MISE_NODE_VERSION: ${{ matrix.node-version }}
 
-      # mise links the runner's preinstalled toolchain and skips `targets` from mise.toml
-      - name: Add wasm32 target
-        run: rustup target add wasm32-unknown-unknown
-
       - name: Set up Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
