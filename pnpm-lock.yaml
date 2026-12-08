@@ -349,8 +349,8 @@ importers:
   packages/ardent-wasm:
     devDependencies:
       '@nsis/dent-spec':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: workspace:*
+        version: link:../dent-spec
       '@vitest/browser':
         specifier: 'catalog:'
         version: 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
@@ -1898,10 +1898,6 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
-
-  '@nsis/dent-spec@0.1.0':
-    resolution: {integrity: sha512-x1sIkYZeZlAeASI1EwE32PVWh2d4OJIMH1i4JJgLqPDbTXR8V3Ws+HIqQxaUiRL+7S8FATh+RSVlN91LaaTSeQ==}
-    engines: {node: '>=20.0.0'}
 
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
@@ -6107,8 +6103,6 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
-
-  '@nsis/dent-spec@0.1.0': {}
 
   '@oslojs/encoding@1.1.0': {}
 
