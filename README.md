@@ -16,7 +16,6 @@ A collection of npm packages for the broader NSIS eco-system.
 
 ## CLI Tools
 
-- [dent-cli](/packages/dent-cli)
 - [nlf-cli](/packages/nlf-cli)
 
 ## Web

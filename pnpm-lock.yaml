@@ -253,9 +253,6 @@ catalogs:
     commander:
       specifier: ^15.1.0
       version: 15.1.0
-    diff:
-      specifier: ^9.0.0
-      version: 9.0.0
     highlight.js:
       specifier: ^11.12.0
       version: 11.12.0
@@ -401,28 +398,6 @@ importers:
       '@nsis/dent-spec':
         specifier: workspace:*
         version: link:../dent-spec
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-
-  packages/dent-cli:
-    dependencies:
-      '@nsis/dent':
-        specifier: workspace:*
-        version: link:../dent
-      commander:
-        specifier: 'catalog:'
-        version: 15.1.0
-      consola:
-        specifier: ^3.4.2
-        version: 3.4.2
-      diff:
-        specifier: 'catalog:'
-        version: 9.0.0
-      kleur:
-        specifier: ^4.1.5
-        version: 4.1.5
-    devDependencies:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -2764,10 +2739,6 @@ packages:
     resolution: {integrity: sha512-N4oog6YJWbR9kGyXvS7jEykLDXIE2C0ILYqNBZBp9iwiJpoCBWYsuAdW6PPFn6w06jjnC+3JstVvWHO4cZqvRg==}
     engines: {node: '>=18'}
 
-  consola@3.4.2:
-    resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
-    engines: {node: ^14.18.0 || >=16.10.0}
-
   conventional-changelog-angular@9.4.0:
     resolution: {integrity: sha512-HdxRxuS8bBXVIuo4V82gvSwAXT0vYQUizrjs/izmPg5JdDstr8v8I5hduGL3iQbG+o310dUDxC4+LetuS5hu9w==}
     engines: {node: '>=22'}
@@ -3466,10 +3437,6 @@ packages:
   jsonc@3.0.0:
     resolution: {integrity: sha512-hfb1qUb/sxI0jU6cAw5nxyGDbbuWv4ay2yYziRlkkagiRXAJeiRpw/LyNoGergmizqi7m604IoAF7Hi6jV/Jwg==}
     engines: {node: '>=22'}
-
-  kleur@4.1.5:
-    resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
-    engines: {node: '>=6'}
 
   ky@1.14.3:
     resolution: {integrity: sha512-9zy9lkjac+TR1c2tG+mkNSVlyOpInnWdSMiue4F+kq8TwJSgv6o8jhLRg8Ho6SnZ9wOYUq/yozts9qQCfk7bIw==}
@@ -6885,8 +6852,6 @@ snapshots:
       graceful-fs: 4.2.11
       xdg-basedir: 5.1.0
 
-  consola@3.4.2: {}
-
   conventional-changelog-angular@9.4.0:
     dependencies:
       '@conventional-changelog/template': 1.4.0
@@ -7548,8 +7513,6 @@ snapshots:
       fast-safe-stringify: 2.1.1
       parse-json: 8.3.0
       strip-json-comments: 5.0.3
-
-  kleur@4.1.5: {}
 
   ky@1.14.3: {}
 
