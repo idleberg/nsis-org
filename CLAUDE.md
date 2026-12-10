@@ -29,7 +29,7 @@ Do not edit directly — edit the `.grammar` / `.pegjs` source files instead, th
 ## Architecture
 
 - **@nsis/codemirror** has its own Lezer grammar, independent from **@nsis/parser** (PEG-based).
-- **@nsis/dent** is the indentation library; **dent-cli** and **dent-ui** (Svelte 5) wrap it.
+- **@nsis/dent** is the indentation library; **dent-ui** (Svelte 5) wraps it.
 - **@nsis/dent-spec** is the Dent Style Specification — the authority on what Dent style is. It owns
   the formatting rules (`SPEC.md`), the data tables both implementations generate their lookups from,
   and the conformance cases both run. A rule change goes here first; where an implementation and a
