@@ -182,6 +182,28 @@ describe('dent()', () => {
 		expect(html).toContain('>Section\n    Nop\nSectionEnd\n</code>');
 	});
 
+	it('keeps trailing blank lines when trimEmptyLines is disabled', async () => {
+		const { html } = await renderMarkdown('```nsis\nsection\nsectionend\n\n\n```\n', { trimEmptyLines: false });
+
+		expect(html).toContain('>Section\nSectionEnd\n\n\n</code>');
+	});
+
+	it('accepts trailing blank lines when checking with trimEmptyLines disabled', async () => {
+		const { warn } = await renderMarkdown('```nsis\nSection\nSectionEnd\n\n\n```\n', {
+			check: true,
+			trimEmptyLines: false,
+		});
+
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('wraps a single-line block without adding Windows line endings', async () => {
+		const { html } = await renderMarkdown('```nsis\nDetailPrint "first" "second"\n```\n', { printWidth: 20 });
+
+		expect(html).toContain('\\\n');
+		expect(html).not.toContain('\r');
+	});
+
 	it('formats a block in MDX', async () => {
 		const { processor } = setup();
 		const renderer = await processor.createMdxRenderer?.({ syntaxHighlight: false }, { optimize: false });

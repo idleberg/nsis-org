@@ -49,8 +49,8 @@ export default function dent(options: DentIntegrationOptions = {}): AstroIntegra
 	 */
 	function processBlock(node: CodeNode, context: VisitorContext): string | undefined {
 		try {
-			// Unlike the formatter's output, a code block's value has no trailing newline.
-			const formatted = format(node.value).trimEnd();
+			// A code block's value lacks the final newline that the formatter expects and returns.
+			const formatted = format(`${node.value}\n`).replace(/\r?\n$/, '');
 
 			if (!check) {
 				context.setField(node, 'value', formatted);
