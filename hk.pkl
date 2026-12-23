@@ -1,0 +1,43 @@
+amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Builtins.pkl"
+
+// Binaries resolve to node_modules/.bin through mise.toml.
+local linters = new Mapping<String, Step> {
+  ["biome"] = (Builtins.biome) {
+    // The builtin only matches JS, TS and JSON.
+    glob = List("**/*.{js,cjs,mjs,ts,mts,cts,json,jsonc,css,html,svelte,astro}")
+    check = "biome check --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}"
+    fix = "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["commit-msg"] {
+    steps {
+      // Not `Builtins.check_conventional_commit`, it ignores casing, trailing periods and line length.
+      ["commitlint"] {
+        check = "commitlint --edit {{ commit_msg_file }}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["e18e"] {
+        glob = List("pnpm-lock.yaml")
+        check = "e18e-cli analyze --log-level error --quiet --pack pnpm"
+      }
+    }
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}
