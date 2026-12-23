@@ -1,0 +1,59 @@
+{
+	"name": "@nsis/astro-dent",
+	"version": "0.0.0",
+	"description": "An Astro integration to format NSIS code blocks in Markdown and MDX",
+	"license": "MIT",
+	"author": "Jan T. Sott",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/idleberg/nsis-org.git"
+	},
+	"homepage": "https://github.com/idleberg/nsis-org/tree/main/packages/astro-dent#readme",
+	"type": "module",
+	"exports": "./src/integration.ts",
+	"engines": {
+		"node": ">=22.12.0"
+	},
+	"files": [
+		"dist/",
+		"LICENSE",
+		"README.md"
+	],
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"lint": "concurrently --prefix-colors blue,green,magenta npm:lint:*",
+		"lint:biome": "biome check",
+		"lint:biome:ci": "biome ci",
+		"lint:e18e": "e18e-cli analyze --log-level error",
+		"prepublishOnly": "npm run build",
+		"publish:npm": "np --any-branch",
+		"test": "vitest run"
+	},
+	"keywords": [
+		"astro-integration",
+		"withastro",
+		"nsis",
+		"formatter",
+		"markdown",
+		"mdx"
+	],
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			"types": "./dist/integration.d.mts",
+			"import": "./dist/integration.mjs"
+		}
+	},
+	"dependencies": {
+		"@nsis/ardent-wasm": "workspace:*"
+	},
+	"devDependencies": {
+		"@astrojs/markdown-satteri": "^0.4.10",
+		"astro": "catalog:",
+		"vitest": "catalog:"
+	},
+	"peerDependencies": {
+		"astro": "^7.4.0"
+	}
+}

@@ -1,0 +1,4 @@
+```nsis
+section "Main"
+sectionend
+```
