@@ -1,15 +1,7 @@
-import { configureLanguagePackageResolver, configureWasmResolver, createHighlighter } from '@lumis-sh/lumis';
+import { createHighlighter } from '@lumis-sh/lumis';
 import { htmlLinked } from '@lumis-sh/lumis/formatters';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { nsis } from './index.ts';
-
-// Lumis resolves a language package by walking up from its own install location, which only reaches
-// @nsis/lumis-wasm through hoisting, and silently falls back to the CDN when it doesn't. Point it at
-// the workspace copy so this exercises the working tree rather than whatever is published.
-beforeAll(() => {
-	configureLanguagePackageResolver(() => import.meta.resolve('@nsis/lumis-wasm/lumis.json'));
-	configureWasmResolver(() => import.meta.resolve('@nsis/lumis-wasm/tree-sitter-nsis.wasm'));
-});
 
 describe('highlight', () => {
 	it('should highlight NSIS source', async () => {

@@ -57,7 +57,7 @@
 		"access": "public"
 	},
 	"peerDependencies": {
-		"@lumis-sh/lumis": ">=0.7.0"
+		"@lumis-sh/lumis": ">=0.9.0"
 	},
 	"dependencies": {
 		"@nsis/lumis-wasm": "workspace:^"
