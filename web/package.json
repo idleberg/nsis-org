@@ -9,7 +9,7 @@
 		"test": "playwright test --tsconfig tsconfig.e2e.json"
 	},
 	"devDependencies": {
-		"@astrojs/svelte": "^9.1.6",
+		"@astrojs/svelte": "^9.1.7",
 		"@codemirror/commands": "catalog:",
 		"@codemirror/language": "catalog:",
 		"@codemirror/state": "catalog:",
