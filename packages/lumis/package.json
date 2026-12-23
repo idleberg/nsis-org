@@ -1,6 +1,6 @@
 {
 	"name": "@nsis/lumis",
-	"version": "0.3.1",
+	"version": "0.4.0",
 	"description": "NSIS language support for Lumis syntax highlighter",
 	"license": "MIT",
 	"repository": {

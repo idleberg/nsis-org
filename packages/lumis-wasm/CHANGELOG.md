@@ -1,5 +1,11 @@
 # @nsis/lumis-wasm
 
+## 0.26.2
+
+### Patch Changes
+
+- e5dfae3: export the NSIS language as default, including its parser and queries, as expected by lumis 0.9 and later
+
 ## 0.26.1
 
 ### Patch Changes
