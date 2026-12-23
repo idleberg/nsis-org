@@ -1,0 +1,9 @@
+{
+	"extends": "@idleberg/configs/tsconfig",
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"target": "ESNext"
+	},
+	"exclude": ["dist", "e2e/fixture*", "node_modules"]
+}

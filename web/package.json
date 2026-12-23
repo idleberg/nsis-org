@@ -32,7 +32,7 @@
 		"@playwright/test": "catalog:",
 		"@tailwindcss/vite": "^4.3.5",
 		"@twinkleplop/theme-atom-one": "catalog:",
-		"astro": "7.4.14",
+		"astro": "catalog:",
 		"highlight.js": "catalog:",
 		"prismjs": "catalog:",
 		"shiki": "catalog:",

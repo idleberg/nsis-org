@@ -1,0 +1,3 @@
+```nsis
+section "Unparseable
+```
