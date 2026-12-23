@@ -88,6 +88,15 @@ describe('dent()', () => {
 		expect(warn).toHaveBeenCalledTimes(1);
 	});
 
+	it('does not let a strict build reuse content cached by the dev server', () => {
+		// Astro clears its content cache when the serialized Markdown config changes.
+		const serialize = (command: string) =>
+			JSON.stringify(setup({ strict: true }, undefined, command).processor.options);
+
+		expect(serialize('build')).not.toBe(serialize('dev'));
+		expect(serialize('build')).toBe(serialize('sync'));
+	});
+
 	it('keeps an unformatted block as written and warns once when checking', async () => {
 		const { html, warn } = await renderMarkdown(
 			'```nsis\nsection\nnop\nsectionend\n```\n\n```nsis\nSection\n\tNop\nSectionEnd\n```\n',

@@ -80,12 +80,17 @@ export default function dent(options: DentIntegrationOptions = {}): AstroIntegra
 
 				const { mdastPlugins } = processor.options as { mdastPlugins: unknown[] };
 
+				// The dev server does not start when a content collection fails to render. `astro sync`
+				// has to throw, because the build reuses the entries it caches.
+				const failOnProblem = strict && command !== 'dev';
+
 				// Runs before syntax highlighting, which works on the HTML tree.
 				mdastPlugins.push({
 					name: '@nsis/astro-dent',
 					// Not read by Sätteri. Astro clears its content cache when the serialized Markdown
-					// config changes, so without this, cached pages would ignore changed options.
-					dentOptions: options,
+					// config changes, so without this, cached pages would ignore changed options. The dev
+					// server shares its cache with the build when `cacheDir` is set to `.astro`.
+					dentOptions: { ...options, strict: failOnProblem },
 					code(node: CodeNode, context: VisitorContext) {
 						if (!languages.includes(node.lang?.toLowerCase() ?? '')) {
 							return;
@@ -101,9 +106,7 @@ export default function dent(options: DentIntegrationOptions = {}): AstroIntegra
 							return;
 						}
 
-						// The dev server does not start when a content collection fails to render. `astro sync`
-						// has to throw, because the build reuses the entries it caches.
-						if (strict && command !== 'dev') {
+						if (failOnProblem) {
 							throw new Error(problem);
 						}
 
