@@ -1,5 +1,16 @@
 # @nsis/lumis
 
+## 0.4.0
+
+### Minor Changes
+
+- e5dfae3: add support for lumis 0.10, drop support for lumis 0.8 and earlier
+
+### Patch Changes
+
+- Updated dependencies [e5dfae3]
+  - @nsis/lumis-wasm@0.26.2
+
 ## 0.3.1
 
 ### Patch Changes
