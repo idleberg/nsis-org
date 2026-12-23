@@ -1,14 +1,15 @@
 [tools]
 node = "26"
-lefthook = "latest"
+hk = "latest"
 rust = { version = "latest", targets = "wasm32-unknown-unknown", components = "rustfmt,clippy" }
 "aqua:rustwasm/wasm-pack" = "0.14.0"
 
 [env]
+HK_MISE = 1
 _.path = ["{{config_root}}/node_modules/.bin"]
 
 [hooks]
-postinstall = "lefthook install"
+postinstall = "hk install --mise"
 
 [settings]
 idiomatic_version_file_enable_tools = ["pnpm"]
