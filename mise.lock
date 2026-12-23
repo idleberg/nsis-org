@@ -130,14 +130,14 @@ checksum = "sha256:dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b591
 url = "https://nodejs.org/dist/v26.13.0/node-v26.13.0-win-x64.zip"
 
 [[tools.pnpm]]
-version = "12.14.0"
-aube = { path = ".mise/locks/pnpm/12.14.0~8a42e96d", digest = "sha256:0d5efe0d76fe79d6f84a768ebb2cffcbdc8927c6ba6c0c2fed8efd3cf1a1fd65" }
+version = "12.30.1"
+aube = { path = ".mise/locks/pnpm/12.30.1~de5937dd", digest = "sha256:621246271e8a155727f88dd2e2a71bd393292422c7d6e7881652335820d8e059" }
 backend = "npm:pnpm"
-specifiers = ["12.14.0"]
+specifiers = ["12.30.1"]
 
 [tools.pnpm.options]
 allow_builds = "true"
-checksum = "sha512:c18ba6d87993d3d164cb5e8948f32b2c06ee854487e06cd8d86781342fb3e5bb4634367034711e86802baa9c37bea906ce1929ad08d70884c97d801df13389a6"
+checksum = "sha512:d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 
 [tools.pnpm.provenance]
 repository = "github.com/pnpm/pnpm"
