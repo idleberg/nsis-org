@@ -11,4 +11,4 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 postinstall = "lefthook install"
 
 [settings]
-node.corepack = true
+idiomatic_version_file_enable_tools = ["pnpm"]
