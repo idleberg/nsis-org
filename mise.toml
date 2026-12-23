@@ -1,5 +1,5 @@
 [tools]
-node = "24"
+node = "26"
 lefthook = "latest"
 rust = { version = "latest", targets = "wasm32-unknown-unknown", components = "rustfmt,clippy" }
 "aqua:rustwasm/wasm-pack" = "0.14.0"
