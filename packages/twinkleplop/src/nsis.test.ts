@@ -3,7 +3,7 @@ import path from 'node:path';
 import { tokenize } from '@twinkleplop/core';
 import { verify } from '@twinkleplop/core/compile';
 import { describe, expect, it, test } from 'vitest';
-import { grammar, tokenize as make_language, raw_grammar } from './index.ts';
+import { grammar, language as make_highlighter, tokenize as make_language, raw_grammar } from './index.ts';
 
 const test_path = path.join(import.meta.dirname, '..', 'tests');
 
@@ -170,5 +170,16 @@ describe('NSIS reclassifier', () => {
 			['keyword', 'Page'],
 			['constant', 'un.instfiles'],
 		]);
+	});
+});
+
+describe('language()', () => {
+	test('passes render options on to the tokenizer', () => {
+		const highlight = make_highlighter();
+		const input = 'Name foo\nName "unfinished';
+
+		// The unfinished last line is only known when the tokenizer sees `open` as well.
+		expect(highlight(input, { open: true, held_tail: 'hide' })).not.toContain('unfinished');
+		expect(highlight(input)).toContain('unfinished');
 	});
 });

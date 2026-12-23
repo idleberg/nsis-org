@@ -46,7 +46,44 @@ const manifest = {
 
 writeFileSync(join(packageRoot, `${PARSER_NAME}.wasm`), wasm);
 writeFileSync(join(packageRoot, 'lumis.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
-writeFileSync(join(packageRoot, 'index.js'), `export default new URL('./${PARSER_NAME}.wasm', import.meta.url);\n`);
-writeFileSync(join(packageRoot, 'index.d.ts'), 'declare const wasmUrl: URL;\nexport default wasmUrl;\n');
+
+// Same shape as the official @lumis-sh/wasm-* packages: the default export is a language that carries
+// its own parser URL and manifest, so Lumis needs no resolver to load it.
+writeFileSync(
+	join(packageRoot, 'index.js'),
+	`export const languagePackage = ${JSON.stringify(manifest, null, '\t')};
+
+export const nsis = {
+	id: ${JSON.stringify(GRAMMAR_NAME)},
+	aliases: ${JSON.stringify(languages.nsis.aliases)},
+	packageName: ${JSON.stringify(name)},
+	wasm: new URL('./${PARSER_NAME}.wasm', import.meta.url),
+	languagePackage,
+};
+
+export default nsis;
+`,
+);
+writeFileSync(
+	join(packageRoot, 'index.d.ts'),
+	`export interface LanguagePackage {
+	packageName: string;
+	version: string;
+	[field: string]: unknown;
+}
+
+export interface Language {
+	id: string;
+	aliases: string[];
+	packageName: string;
+	wasm: URL;
+	languagePackage: LanguagePackage;
+}
+
+export declare const languagePackage: LanguagePackage;
+export declare const nsis: Language;
+export default nsis;
+`,
+);
 
 console.log(`${name}@${version} — ${PARSER_NAME} ${upstreamVersion} (${wasm.byteLength} bytes)`);

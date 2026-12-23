@@ -30,10 +30,12 @@ describe('createLanguage', () => {
 		expect(lang).not.toHaveProperty('brackets');
 	});
 
-	it('should omit wasm by default', () => {
+	// Without these, Lumis has to find the language package itself, which it only can through hoisting
+	it('should carry the parser and manifest by default', () => {
 		const lang = createLanguage();
 
-		expect(lang).not.toHaveProperty('wasm');
+		expect(lang.wasm).toBeInstanceOf(URL);
+		expect(lang.languagePackage).toHaveProperty('packageName', packageName);
 	});
 
 	it('should pass through a custom wasm option', () => {

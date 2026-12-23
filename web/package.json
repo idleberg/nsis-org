@@ -9,7 +9,7 @@
 		"test": "playwright test --tsconfig tsconfig.e2e.json"
 	},
 	"devDependencies": {
-		"@astrojs/svelte": "^9.1.6",
+		"@astrojs/svelte": "^9.1.7",
 		"@codemirror/commands": "catalog:",
 		"@codemirror/language": "catalog:",
 		"@codemirror/state": "catalog:",
@@ -25,7 +25,6 @@
 		"@nsis/dent-ui": "workspace:*",
 		"@nsis/highlightjs": "workspace:*",
 		"@nsis/lumis": "workspace:*",
-		"@nsis/lumis-wasm": "workspace:*",
 		"@nsis/prismjs": "workspace:*",
 		"@nsis/textmate": "workspace:*",
 		"@nsis/twinkleplop": "workspace:*",
