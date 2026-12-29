@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
@@ -112,6 +112,31 @@ describe('format action', () => {
 		await buildRoot().parseAsync(['format', good, bad], { from: 'user' });
 
 		expect(stdout.mock.calls.map((call) => call[0]).join('')).toBe(FORMATTED);
+		expect(exit).toHaveBeenCalledWith(2);
+	});
+
+	it('reports a file it cannot write and formats the rest with --write', async () => {
+		const readOnly = join(dir, 'a.nsi');
+		const normal = join(dir, 'b.nsi');
+		await writeFile(readOnly, UNFORMATTED);
+		await writeFile(normal, UNFORMATTED);
+		await chmod(readOnly, 0o444);
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
+		await buildRoot().parseAsync(['format', '--write', readOnly, normal], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain('a.nsi');
+		// EACCES on Unix, EPERM on Windows
+		expect(message).toMatch(/EACCES|EPERM/);
+		expect(message).not.toContain('\n');
+
+		expect(await readFile(readOnly, 'utf8')).toBe(UNFORMATTED);
+		expect(await readFile(normal, 'utf8')).toBe(FORMATTED);
 		expect(exit).toHaveBeenCalledWith(2);
 	});
 

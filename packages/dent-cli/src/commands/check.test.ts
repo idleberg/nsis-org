@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
@@ -112,6 +112,28 @@ describe('check action', () => {
 
 		// The unparseable file was never checked at all, so it outranks "has issues".
 		// `process.exit` is mocked here, so only the first call is the one that counts.
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it('reports a file it cannot write and fixes the rest with --write', async () => {
+		const readOnly = join(dir, 'a.nsi');
+		const normal = join(dir, 'b.nsi');
+		await writeFile(readOnly, UNFORMATTED);
+		await writeFile(normal, UNFORMATTED);
+		await chmod(readOnly, 0o444);
+
+		await buildRoot().parseAsync(['check', '--write', readOnly, normal], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain('a.nsi');
+		// EACCES on Unix, EPERM on Windows
+		expect(message).toMatch(/EACCES|EPERM/);
+		expect(message).not.toContain('\n');
+
+		expect(await readFile(readOnly, 'utf8')).toBe(UNFORMATTED);
+		expect(await readFile(normal, 'utf8')).toBe(FORMATTED);
+		// Both files have formatting issues, but the failed write outranks them.
 		expect(exit.mock.calls[0]).toEqual([2]);
 	});
 

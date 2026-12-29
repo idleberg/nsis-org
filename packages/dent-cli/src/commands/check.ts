@@ -114,8 +114,8 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 
 	logger.success(`Completed in ${duration}ms. ${summary}`);
 
-	// A file that could not be read or parsed was never checked at all, so it outranks
-	// "found formatting issues" — report it as an error instead.
+	// A file that could not be read or parsed was never checked at all, and one that could not be
+	// written was not fixed, so either outranks "found formatting issues".
 	if (failures > 0) {
 		process.exit(2);
 	}
