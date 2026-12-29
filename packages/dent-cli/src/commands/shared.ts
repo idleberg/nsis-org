@@ -137,8 +137,9 @@ export async function loadScript(file: string): Promise<string | null> {
 }
 
 /**
- * Runs `onFile` for every file that could be read and parsed. When parsing or `onFile` itself
- * fails, e.g. on a file that cannot be written, `onError` gets the error and the run continues.
+ * Runs `onFile` for every file that could be read and parsed. When reading, parsing or `onFile`
+ * itself fails, e.g. on a file that cannot be written, `onError` gets the error and the run
+ * continues.
  *
  * Returns the number of files that failed alongside the duration. Failures have to surface in
  * the exit code: a file that cannot be parsed produces no output at all, so exiting 0 would be
@@ -166,10 +167,11 @@ export async function processFiles(
 
 	for (const file of files) {
 		const startTime = performance.now();
-		const rawContents = await loadScript(file);
-		if (rawContents === null) continue;
 
 		try {
+			const rawContents = await loadScript(file);
+			if (rawContents === null) continue;
+
 			const result = check(rawContents);
 			await onFile(file, result, rawContents, Math.round(performance.now() - startTime));
 		} catch (error) {

@@ -137,6 +137,62 @@ describe('check action', () => {
 		expect(exit.mock.calls[0]).toEqual([2]);
 	});
 
+	// Windows has no read permission that `chmod` could take away.
+	it.skipIf(process.platform === 'win32')('reports a file it cannot read and checks the rest', async () => {
+		const unreadable = join(dir, 'a.nsi');
+		const normal = join(dir, 'b.nsi');
+		await writeFile(unreadable, UNFORMATTED);
+		await writeFile(normal, UNFORMATTED);
+		await chmod(unreadable, 0o000);
+
+		await buildRoot().parseAsync(['check', unreadable, normal], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain('a.nsi');
+		expect(message).toContain('EACCES');
+		expect(message).not.toContain('\n');
+
+		expect(logger.warn).toHaveBeenCalledTimes(1);
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/b\.nsi.* has issues/));
+		// The other file has formatting issues, but the failed read outranks them.
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it.skipIf(process.platform === 'win32')('reports a file in a folder it cannot enter', async () => {
+		const locked = join(dir, 'locked');
+		await mkdir(locked);
+		await writeFile(join(locked, 'a.nsi'), FORMATTED);
+		// The folder can be listed, but nothing in it can be opened.
+		await chmod(locked, 0o444);
+
+		await buildRoot().parseAsync(['check', locked], { from: 'user' });
+		await chmod(locked, 0o755);
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		expect(logger.error).toHaveBeenCalledWith(expect.stringMatching(/a\.nsi.*EACCES/));
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it.each([
+		['its parent folder', ''],
+		['a pattern', '*.nsi'],
+	])('reports a folder named like a script, picked up by %s', async (_, pattern) => {
+		await mkdir(join(dir, 'a.nsi'));
+		await writeFile(join(dir, 'b.nsi'), UNFORMATTED);
+
+		await buildRoot().parseAsync(['check', join(dir, pattern)], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toMatch(/a\.nsi.*EISDIR/);
+		expect(message).not.toContain('\n');
+
+		expect(logger.warn).toHaveBeenCalledTimes(1);
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/b\.nsi.* has issues/));
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
 	it('prints a unified diff with --diff', async () => {
 		const file = join(dir, 'dirty.nsi');
 		await writeFile(file, UNFORMATTED);

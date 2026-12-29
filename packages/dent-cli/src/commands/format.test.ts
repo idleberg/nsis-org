@@ -140,6 +140,34 @@ describe('format action', () => {
 		expect(exit).toHaveBeenCalledWith(2);
 	});
 
+	// Windows has no read permission that `chmod` could take away.
+	it.skipIf(process.platform === 'win32').each([
+		{ name: 'without --write', flags: [], printed: FORMATTED, onDisk: UNFORMATTED },
+		{ name: 'with --write', flags: ['--write'], printed: '', onDisk: FORMATTED },
+	])('reports a file it cannot read and formats the rest $name', async ({ flags, printed, onDisk }) => {
+		const unreadable = join(dir, 'a.nsi');
+		const normal = join(dir, 'b.nsi');
+		await writeFile(unreadable, UNFORMATTED);
+		await writeFile(normal, UNFORMATTED);
+		await chmod(unreadable, 0o000);
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+		await buildRoot().parseAsync(['format', ...flags, unreadable, normal], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toMatch(/a\.nsi.*EACCES/);
+		expect(message).not.toContain('\n');
+
+		expect(stdout.mock.calls.map((call) => call[0]).join('')).toBe(printed);
+		expect(await readFile(normal, 'utf8')).toBe(onDisk);
+		expect(exit).toHaveBeenCalledWith(2);
+	});
+
 	it('exits with code 2 when a pattern matches nothing', async () => {
 		const exit = vi
 			.spyOn(process, 'exit')
