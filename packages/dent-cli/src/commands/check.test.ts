@@ -22,7 +22,10 @@ const FORMATTED = 'Section "demo"\n\tDetailPrint "x"\nSectionEnd\n';
 const UNPARSEABLE = 'Section "demo"\n\tDetailPrint "x\nSectionEnd\n';
 
 function buildRoot() {
-	return new Command('dent').exitOverride().option('-D, --debug', '', false).addCommand(checkCommand());
+	// The scripts above have LF line endings, while the default of `--eol` depends on the platform.
+	const cmd = checkCommand().setOptionValue('eol', 'lf');
+
+	return new Command('dent').exitOverride().option('-D, --debug', '', false).addCommand(cmd);
 }
 
 describe('checkCommand shape', () => {
