@@ -54,7 +54,8 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 		} catch (error) {
 			const duration = Math.round(performance.now() - startTime);
 			logger.error(`${formatParseError(error)} ${dim(`(${duration}ms)`)}`);
-			process.exit(2);
+			process.exitCode = 2;
+			return;
 		}
 		const duration = Math.round(performance.now() - startTime);
 
@@ -65,7 +66,8 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 
 			logger.warn(`Script has issues ${dim(`(${duration}ms)`)}`);
 			logger.success(`Completed in ${duration}ms.`);
-			process.exit(1);
+			process.exitCode = 1;
+			return;
 		}
 
 		logger.info(`Script already formatted ${dim(`(${duration}ms)`)}`);
@@ -124,11 +126,12 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 
 	// A file that could not be read or parsed was never checked at all, and one that could not be
 	// written was not fixed, so either outranks "found formatting issues".
+	//
+	// Setting the exit code instead of calling `process.exit` lets output that is still on its way to
+	// a pipe arrive.
 	if (failures > 0) {
-		process.exit(2);
-	}
-
-	if (drifted.length >= 1) {
-		process.exit(1);
+		process.exitCode = 2;
+	} else if (drifted.length >= 1) {
+		process.exitCode = 1;
 	}
 }

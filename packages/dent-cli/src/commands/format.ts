@@ -45,7 +45,7 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 			process.stdout.write(result ?? rawContents);
 		} catch (error) {
 			logger.error(`${formatParseError(error)}`);
-			process.exit(2);
+			process.exitCode = 2;
 		}
 		return;
 	}
@@ -101,7 +101,9 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 		}
 	}
 
+	// Setting the exit code instead of calling `process.exit` lets output that is still on its way to
+	// a pipe arrive.
 	if (failures > 0) {
-		process.exit(2);
+		process.exitCode = 2;
 	}
 }

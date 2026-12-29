@@ -45,7 +45,6 @@ describe('checkCommand shape', () => {
 
 describe('check action', () => {
 	let dir: string;
-	let exit: ReturnType<typeof vi.spyOn>;
 
 	beforeEach(async () => {
 		dir = await mkdtemp(join(tmpdir(), 'dent-check-'));
@@ -56,7 +55,6 @@ describe('check action', () => {
 		vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 		vi.spyOn(logger, 'debug').mockImplementation(() => undefined);
 		vi.spyOn(logger, 'log').mockImplementation(() => undefined);
-		exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as (code?: string | number | null) => never);
 	});
 
 	afterEach(async () => {
@@ -70,7 +68,7 @@ describe('check action', () => {
 
 		await buildRoot().parseAsync(['check', file], { from: 'user' });
 
-		expect(exit).not.toHaveBeenCalled();
+		expect(process.exitCode).toBeUndefined();
 	});
 
 	it('exits 1 on drift without --write', async () => {
@@ -79,7 +77,7 @@ describe('check action', () => {
 
 		await buildRoot().parseAsync(['check', file], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(process.exitCode).toBe(1);
 		expect(await readFile(file, 'utf8')).toBe(UNFORMATTED);
 	});
 
@@ -89,7 +87,7 @@ describe('check action', () => {
 
 		await buildRoot().parseAsync(['check', '--write', file], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(process.exitCode).toBe(1);
 		expect(await readFile(file, 'utf8')).toBe(FORMATTED);
 	});
 
@@ -99,7 +97,7 @@ describe('check action', () => {
 
 		await buildRoot().parseAsync(['check', file], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('reports an error over formatting issues', async () => {
@@ -111,8 +109,7 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', dirty, bad], { from: 'user' });
 
 		// The unparseable file was never checked at all, so it outranks "has issues".
-		// `process.exit` is mocked here, so only the first call is the one that counts.
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('reports a file it cannot write and fixes the rest with --write', async () => {
@@ -134,7 +131,7 @@ describe('check action', () => {
 		expect(await readFile(readOnly, 'utf8')).toBe(UNFORMATTED);
 		expect(await readFile(normal, 'utf8')).toBe(FORMATTED);
 		// Both files have formatting issues, but the failed write outranks them.
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	// Windows has no read permission that `chmod` could take away.
@@ -156,7 +153,7 @@ describe('check action', () => {
 		expect(logger.warn).toHaveBeenCalledTimes(1);
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/b\.nsi.* has issues/));
 		// The other file has formatting issues, but the failed read outranks them.
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it.skipIf(process.platform === 'win32')('reports a file in a folder it cannot enter', async () => {
@@ -171,7 +168,7 @@ describe('check action', () => {
 
 		expect(logger.error).toHaveBeenCalledTimes(1);
 		expect(logger.error).toHaveBeenCalledWith(expect.stringMatching(/a\.nsi.*EACCES/));
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it.each([
@@ -190,7 +187,7 @@ describe('check action', () => {
 
 		expect(logger.warn).toHaveBeenCalledTimes(1);
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/b\.nsi.* has issues/));
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('does not end in a success line when every file fails', async () => {
@@ -204,7 +201,7 @@ describe('check action', () => {
 		expect(logger.info).toHaveBeenCalledWith(
 			expect.stringMatching(/^Completed in \d+ms\. Found formatting issues in 0 files, 1 failed\.$/),
 		);
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('says that nothing was processed when every file is skipped', async () => {
@@ -216,7 +213,7 @@ describe('check action', () => {
 		expect(logger.success).not.toHaveBeenCalled();
 		expect(logger.info).toHaveBeenCalledTimes(1);
 		expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/^Completed in \d+ms\. No files processed\.$/));
-		expect(exit).not.toHaveBeenCalled();
+		expect(process.exitCode).toBeUndefined();
 	});
 
 	it.each([
@@ -234,7 +231,7 @@ describe('check action', () => {
 		expect(logger.info).toHaveBeenLastCalledWith(
 			expect.stringContaining(`Found formatting issues in ${issues}, 1 failed.`),
 		);
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('counts a file with issues that it cannot write with --write', async () => {
@@ -248,7 +245,7 @@ describe('check action', () => {
 		expect(logger.info).toHaveBeenLastCalledWith(
 			expect.stringContaining('Found formatting issues in 1 file, 1 failed.'),
 		);
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it.each([
@@ -296,7 +293,7 @@ describe('check action', () => {
 
 		expect(logger.log).toHaveBeenCalledTimes(1);
 		expect(await readFile(file, 'utf8')).toBe(FORMATTED);
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(process.exitCode).toBe(1);
 	});
 
 	it('suppresses the diff with --silent', async () => {
@@ -316,7 +313,7 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', file, typo], { from: 'user' });
 
 		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('typo.nsi'));
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('exits 2 when a pattern matches nothing, even when others pass', async () => {
@@ -326,7 +323,7 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', file, join(dir, '*.nsh')], { from: 'user' });
 
 		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('*.nsh'));
-		expect(exit.mock.calls[0]).toEqual([2]);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('checks a file with brackets in its name', async () => {
@@ -336,7 +333,7 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', file], { from: 'user' });
 
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('has issues'));
-		expect(exit.mock.calls[0]).toEqual([1]);
+		expect(process.exitCode).toBe(1);
 	});
 
 	it('checks a folder with brackets in its name', async () => {
@@ -347,10 +344,14 @@ describe('check action', () => {
 		await buildRoot().parseAsync(['check', folder], { from: 'user' });
 
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('has issues'));
-		expect(exit.mock.calls[0]).toEqual([1]);
+		expect(process.exitCode).toBe(1);
 	});
 
 	it('exits 2 when no input files match', async () => {
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
 		await buildRoot().parseAsync(['check', join(dir, '*.nope')], { from: 'user' });
 
 		expect(exit).toHaveBeenCalledWith(2);
@@ -363,7 +364,7 @@ describe('check action', () => {
 	])('exits 1 and changes no file for $args', async ({ args, option }) => {
 		const file = join(dir, 'dirty.nsi');
 		await writeFile(file, UNFORMATTED);
-		exit.mockImplementation((code: unknown) => {
+		vi.spyOn(process, 'exit').mockImplementation((code) => {
 			throw new Error(`exit ${code}`);
 		});
 
@@ -381,8 +382,6 @@ describe('check action', () => {
 });
 
 describe('check stdin', () => {
-	let exit: ReturnType<typeof vi.spyOn>;
-
 	beforeEach(() => {
 		vi.spyOn(logger, 'start').mockImplementation(() => undefined);
 		vi.spyOn(logger, 'info').mockImplementation(() => undefined);
@@ -391,7 +390,6 @@ describe('check stdin', () => {
 		vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 		vi.spyOn(logger, 'debug').mockImplementation(() => undefined);
 		vi.spyOn(logger, 'log').mockImplementation(() => undefined);
-		exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as (code?: string | number | null) => never);
 	});
 
 	afterEach(() => {
@@ -404,7 +402,7 @@ describe('check stdin', () => {
 
 		await buildRoot().parseAsync(['check'], { from: 'user' });
 
-		expect(exit).not.toHaveBeenCalled();
+		expect(process.exitCode).toBeUndefined();
 		expect(logger.start).toHaveBeenCalledWith('Checking standard input...');
 		expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('already formatted'));
 		expect(logger.success).toHaveBeenCalledWith(expect.stringContaining('Completed in'));
@@ -416,7 +414,7 @@ describe('check stdin', () => {
 
 		await buildRoot().parseAsync(['check'], { from: 'user' });
 
-		expect(exit).toHaveBeenCalledWith(1);
+		expect(process.exitCode).toBe(1);
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('has issues'));
 		expect(logger.success).toHaveBeenCalledWith(expect.stringContaining('Completed in'));
 	});
@@ -454,10 +452,23 @@ describe('check stdin', () => {
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('--write'));
 	});
 
+	it('exits 2 when stdin cannot be parsed', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNPARSEABLE);
+
+		await buildRoot().parseAsync(['check'], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		expect(logger.error).toHaveBeenCalledWith(expect.stringMatching(/^Parse error at line 2/));
+		expect(logger.warn).not.toHaveBeenCalled();
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(process.exitCode).toBe(2);
+	});
+
 	it('exits 1 for an invalid option value', async () => {
 		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
 		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNFORMATTED);
-		exit.mockImplementation((code: unknown) => {
+		vi.spyOn(process, 'exit').mockImplementation((code) => {
 			throw new Error(`exit ${code}`);
 		});
 

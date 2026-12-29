@@ -85,9 +85,6 @@ describe('format action', () => {
 		const file = join(dir, 'broken.nsi');
 		await writeFile(file, UNPARSEABLE);
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
 		await buildRoot().parseAsync(['format', file], { from: 'user' });
@@ -95,7 +92,7 @@ describe('format action', () => {
 		// Nothing reaches stdout for an unparseable file, so exiting 0 would look exactly
 		// like formatting it to nothing.
 		expect(stdout).not.toHaveBeenCalled();
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('exits with code 2 even when other files succeed', async () => {
@@ -104,15 +101,12 @@ describe('format action', () => {
 		await writeFile(good, FORMATTED);
 		await writeFile(bad, UNPARSEABLE);
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
 		await buildRoot().parseAsync(['format', good, bad], { from: 'user' });
 
 		expect(stdout.mock.calls.map((call) => call[0]).join('')).toBe(FORMATTED);
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('reports a file it cannot write and formats the rest with --write', async () => {
@@ -121,10 +115,6 @@ describe('format action', () => {
 		await writeFile(readOnly, UNFORMATTED);
 		await writeFile(normal, UNFORMATTED);
 		await chmod(readOnly, 0o444);
-
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 
 		await buildRoot().parseAsync(['format', '--write', readOnly, normal], { from: 'user' });
 
@@ -137,7 +127,7 @@ describe('format action', () => {
 
 		expect(await readFile(readOnly, 'utf8')).toBe(UNFORMATTED);
 		expect(await readFile(normal, 'utf8')).toBe(FORMATTED);
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	// Windows has no read permission that `chmod` could take away.
@@ -151,9 +141,6 @@ describe('format action', () => {
 		await writeFile(normal, UNFORMATTED);
 		await chmod(unreadable, 0o000);
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
 		await buildRoot().parseAsync(['format', ...flags, unreadable, normal], { from: 'user' });
@@ -165,16 +152,12 @@ describe('format action', () => {
 
 		expect(stdout.mock.calls.map((call) => call[0]).join('')).toBe(printed);
 		expect(await readFile(normal, 'utf8')).toBe(onDisk);
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('does not end in a success line when every file fails with --write', async () => {
 		const file = join(dir, 'broken.nsi');
 		await writeFile(file, UNPARSEABLE);
-
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
 
 		await buildRoot().parseAsync(['format', '--write', file], { from: 'user' });
 
@@ -183,23 +166,19 @@ describe('format action', () => {
 		expect(logger.info).toHaveBeenCalledWith(
 			expect.stringMatching(/^Completed in \d+ms\. Formatted 0 files, 1 failed\.$/),
 		);
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('says that nothing was processed when every file is skipped with --write', async () => {
 		const file = join(dir, 'readme.txt');
 		await writeFile(file, 'hello');
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
-
 		await buildRoot().parseAsync(['format', '--write', file], { from: 'user' });
 
 		expect(logger.success).not.toHaveBeenCalled();
 		expect(logger.info).toHaveBeenCalledTimes(1);
 		expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/^Completed in \d+ms\. No files processed\.$/));
-		expect(exit).not.toHaveBeenCalled();
+		expect(process.exitCode).toBeUndefined();
 	});
 
 	it.each([
@@ -211,15 +190,11 @@ describe('format action', () => {
 		await writeFile(file, contents);
 		await writeFile(bad, UNPARSEABLE);
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
-
 		await buildRoot().parseAsync(['format', '--write', file, bad], { from: 'user' });
 
 		expect(logger.success).not.toHaveBeenCalled();
 		expect(logger.info).toHaveBeenLastCalledWith(expect.stringContaining(`Formatted ${formatted}, 1 failed.`));
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it.each([
@@ -231,15 +206,11 @@ describe('format action', () => {
 		await Promise.all(files.map((file) => writeFile(file, UNFORMATTED)));
 		await chmod(readOnly, 0o444);
 
-		const exit = vi
-			.spyOn(process, 'exit')
-			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
-
 		await buildRoot().parseAsync(['format', '--write', ...files], { from: 'user' });
 
 		expect(logger.success).not.toHaveBeenCalled();
 		expect(logger.info).toHaveBeenLastCalledWith(expect.stringContaining(`Formatted ${formatted}, 1 failed.`));
-		expect(exit).toHaveBeenCalledWith(2);
+		expect(process.exitCode).toBe(2);
 	});
 
 	it.each([
@@ -347,6 +318,19 @@ describe('format stdin', () => {
 
 		const written = stdout.mock.calls.map((call) => call[0]).join('');
 		expect(written).toBe(FORMATTED);
+	});
+
+	it('exits with code 2 when stdin cannot be parsed', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNPARSEABLE);
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+		await buildRoot().parseAsync(['format'], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		expect(logger.error).toHaveBeenCalledWith(expect.stringMatching(/^Parse error at line 2/));
+		expect(stdout).not.toHaveBeenCalled();
+		expect(process.exitCode).toBe(2);
 	});
 
 	it('exits with code 1 for an invalid option value', async () => {
