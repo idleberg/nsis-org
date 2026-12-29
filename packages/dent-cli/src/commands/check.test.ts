@@ -237,6 +237,20 @@ describe('check action', () => {
 		expect(exit.mock.calls[0]).toEqual([2]);
 	});
 
+	it('counts a file with issues that it cannot write with --write', async () => {
+		const file = join(dir, 'a.nsi');
+		await writeFile(file, UNFORMATTED);
+		await chmod(file, 0o444);
+
+		await buildRoot().parseAsync(['check', '--write', file], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenLastCalledWith(
+			expect.stringContaining('Found formatting issues in 1 file, 1 failed.'),
+		);
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
 	it.each([
 		['every file is formatted', [FORMATTED, FORMATTED], 'All 2 files formatted correctly.'],
 		['some files have issues', [FORMATTED, UNFORMATTED], 'Found formatting issues in 1 of 2 files.'],

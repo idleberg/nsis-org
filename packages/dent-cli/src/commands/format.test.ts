@@ -223,6 +223,26 @@ describe('format action', () => {
 	});
 
 	it.each([
+		['one of two files', ['b.nsi'], '1 file'],
+		['any file', [], '0 files'],
+	])('counts only written files when it cannot write %s with --write', async (_, writable, formatted) => {
+		const readOnly = join(dir, 'a.nsi');
+		const files = [readOnly, ...writable.map((name) => join(dir, name))];
+		await Promise.all(files.map((file) => writeFile(file, UNFORMATTED)));
+		await chmod(readOnly, 0o444);
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
+		await buildRoot().parseAsync(['format', '--write', ...files], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenLastCalledWith(expect.stringContaining(`Formatted ${formatted}, 1 failed.`));
+		expect(exit).toHaveBeenCalledWith(2);
+	});
+
+	it.each([
 		['every file is formatted', [FORMATTED, FORMATTED], 'All 2 files already formatted.'],
 		['some files are not formatted', [FORMATTED, UNFORMATTED], 'Formatted 1 of 2 files.'],
 	])('ends in a success line when %s with --write', async (_, contents, summary) => {

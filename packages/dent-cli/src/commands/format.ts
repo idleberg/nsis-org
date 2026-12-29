@@ -66,8 +66,8 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 					numUnchanged++;
 					logger.info(`${blue(file)} already formatted ${dim(`(${dur}ms)`)}`);
 				} else {
-					numFormatted++;
 					await writeFile(file, result, { encoding: 'utf-8' });
+					numFormatted++;
 					logger.info(`${blue(file)} formatted ${dim(`(${dur}ms)`)}`);
 				}
 			} else {
