@@ -56,6 +56,16 @@ Commands:
 
 Run `dent --help` to list sub-commands, or `dent <command> --help` for command-specific options.
 
+### Exit codes
+
+| Code | Meaning                                                       |
+| ---- | ------------------------------------------------------------- |
+| `0`  | Success                                                       |
+| `1`  | `check` found formatting issues or an option value is invalid |
+| `2`  | A file couldn't be found, read, parsed or written             |
+
+An invalid `--eol` or `--comment-style` only prints a warning.
+
 ## Related
 
 - [dent](https://www.npmjs.com/package/@nsis/dent)

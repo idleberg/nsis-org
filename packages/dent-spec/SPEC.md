@@ -82,7 +82,7 @@ An implementation MUST behave as if it performed these steps in order:
    whitespace, and inserts nothing. Whitespace before the `\` is kept, so `ab \` + `cd` joins to
    `ab cd`, while `ab\` + `cd` joins to `abcd`, inside a string or not.
 2. **Parse** — build a concrete syntax tree of instructions, labels, comments and blank lines.
-   Every byte of the input is represented; nothing is discarded.
+   Every instruction, label, comment and blank line is kept in the tree.
 3. **Print** — emit each node with canonical casing, normalised arguments, and the indentation
    of §5, joining lines with the end-of-line sequence of §4.
 

@@ -48,7 +48,7 @@ export function applyFormattingOptions(cmd: Command): Command {
 			)
 			.option(
 				'-i, --indent-size <number>',
-				'number of units per indentation level',
+				'number of units per indentation level (only with --use-spaces)',
 				(value) => Number.parseInt(value, 10),
 				2,
 			)
