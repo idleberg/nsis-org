@@ -61,7 +61,9 @@ NSIS accepts both `#` and `;` for single-line comments. By default every comment
 #### `options.endOfLine`
 
 Type: `"crlf" | "lf"`  
-Default: `"crlf"` (Windows), `"lf"` (Linux, macOS)
+Default: *none*
+
+By default the line ending is detected from the input: `"lf"` if it contains at least one LF and no CRLF, otherwise `"crlf"`. See [§4 of the specification](https://github.com/idleberg/nsis-org/blob/main/packages/dent-spec/SPEC.md#4-end-of-line).
 
 #### `options.indentSize`
 
@@ -75,8 +77,10 @@ Default: `true`
 
 #### `options.printWidth`
 
-Type: `numbers`  
-Default: `0`
+Type: `number`  
+Default: `120`
+
+Set this option to `0` to disable wrapping.
 
 #### `options.singleQuote`
 
@@ -92,6 +96,7 @@ Default: `true`
 
 ## Related
 
+- [dent-cli](https://www.npmjs.com/package/@nsis/dent-cli)
 - [dent-desktop](https://github.com/idleberg/dent-desktop/)
 - [ardent](https://crates.io/crates/ardent)
 

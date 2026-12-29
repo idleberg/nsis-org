@@ -47,7 +47,7 @@ export type ParametersTable = {
 export type VariablesTable = {
 	/** Built-in variable names, without the leading `$`. */
 	variables: string[];
-	/** Built-in define names, without the surrounding `${}`. */
+	/** Built-in define names, including the surrounding `${}`. */
 	defines: string[];
 	/** Built-in language string names, including the leading `^`. */
 	langStrings: string[];

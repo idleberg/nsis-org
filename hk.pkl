@@ -15,7 +15,13 @@ hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
-    steps = linters
+    steps {
+      ...linters
+      ["changesets"] {
+        glob = List(".changeset/*.md")
+        check = "pnpm run check:changesets"
+      }
+    }
   }
   ["commit-msg"] {
     steps {

@@ -75,6 +75,7 @@ Throws `SyntaxError` if the input cannot be parsed.
 ## Related
 
 - [dent](https://www.npmjs.com/package/@nsis/dent)
+- [dent-cli](https://www.npmjs.com/package/@nsis/dent-cli)
 
 ## License
 
