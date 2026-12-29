@@ -67,6 +67,24 @@ export function applyFormattingOptions(cmd: Command): Command {
 	);
 }
 
+/**
+ * Ends the run when a number option is invalid. `createFormatter` rejects the same values, but its
+ * error names the library's option instead of the one typed on the command line.
+ */
+export function rejectInvalidOptions(options: FormattingOptions): void {
+	const { indentSize, printWidth, useSpaces } = options;
+
+	if (!Number.isInteger(indentSize) || indentSize < (useSpaces ? 1 : 0)) {
+		logger.error(`The "--indent-size" option expects a ${useSpaces ? 'positive' : 'non-negative'} integer.`);
+		process.exit(1);
+	}
+
+	if (!Number.isInteger(printWidth) || printWidth < 0) {
+		logger.error('The "--print-width" option expects a non-negative integer.');
+		process.exit(1);
+	}
+}
+
 export function warnFormattingOptions(options: FormattingOptions): void {
 	if (options.indentSize !== 2 && options.useSpaces === false) {
 		logger.warn(`The "indent-size" option is ignored when "use-spaces" is not set.`);

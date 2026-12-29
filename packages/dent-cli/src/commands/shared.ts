@@ -5,7 +5,7 @@ import type { Command } from 'commander';
 import { blue } from 'kleur/colors';
 import { logger } from '../log.ts';
 import { fileExists } from '../utils.ts';
-import { type FormattingOptions, warnFormattingOptions } from './options.ts';
+import { type FormattingOptions, rejectInvalidOptions, warnFormattingOptions } from './options.ts';
 
 export type SharedOptions = FormattingOptions & { debug: boolean };
 
@@ -44,6 +44,7 @@ export function prepareAction<T extends SharedOptions>(args: string[], command: 
 		logger.debug('\nCLI parameters:', { args, options });
 	}
 
+	rejectInvalidOptions(options);
 	warnFormattingOptions(options);
 
 	return options;

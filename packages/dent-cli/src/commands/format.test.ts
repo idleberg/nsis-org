@@ -264,6 +264,41 @@ describe('format action', () => {
 
 		expect(exit).toHaveBeenCalledWith(2);
 	});
+
+	it.each([
+		{ args: ['--use-spaces', '--indent-size', '0'], option: '--indent-size' },
+		{ args: ['--indent-size', 'abc'], option: '--indent-size' },
+		{ args: ['--print-width', '-5'], option: '--print-width' },
+	])('exits with code 1 and changes no file for $args', async ({ args, option }) => {
+		const file = join(dir, 'a.nsi');
+		await writeFile(file, UNFORMATTED);
+		vi.spyOn(process, 'exit').mockImplementation((code) => {
+			throw new Error(`exit ${code}`);
+		});
+
+		const run = buildRoot().parseAsync(['format', '--write', ...args, file], { from: 'user' });
+		await expect(run).rejects.toThrow('exit 1');
+
+		expect(logger.warn).not.toHaveBeenCalled();
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain(`"${option}"`);
+		expect(message).not.toContain('\n');
+
+		expect(await readFile(file, 'utf8')).toBe(UNFORMATTED);
+	});
+
+	it('only warns about --indent-size 0 without --use-spaces', async () => {
+		const file = join(dir, 'a.nsi');
+		await writeFile(file, UNFORMATTED);
+
+		await buildRoot().parseAsync(['format', '--write', '--indent-size', '0', file], { from: 'user' });
+
+		expect(logger.warn).toHaveBeenCalledTimes(1);
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('indent-size'));
+		expect(logger.error).not.toHaveBeenCalled();
+		expect(await readFile(file, 'utf8')).toBe(FORMATTED);
+	});
 });
 
 describe('format stdin', () => {
@@ -312,5 +347,21 @@ describe('format stdin', () => {
 
 		const written = stdout.mock.calls.map((call) => call[0]).join('');
 		expect(written).toBe(FORMATTED);
+	});
+
+	it('exits with code 1 for an invalid option value', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNFORMATTED);
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+		vi.spyOn(process, 'exit').mockImplementation((code) => {
+			throw new Error(`exit ${code}`);
+		});
+
+		const run = buildRoot().parseAsync(['format', '--indent-size', 'abc'], { from: 'user' });
+		await expect(run).rejects.toThrow('exit 1');
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('"--indent-size"'));
+		expect(stdout).not.toHaveBeenCalled();
 	});
 });

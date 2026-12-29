@@ -355,6 +355,29 @@ describe('check action', () => {
 
 		expect(exit).toHaveBeenCalledWith(2);
 	});
+
+	it.each([
+		{ args: ['--use-spaces', '--indent-size', '0'], option: '--indent-size' },
+		{ args: ['--indent-size', 'abc'], option: '--indent-size' },
+		{ args: ['--print-width', '-5'], option: '--print-width' },
+	])('exits 1 and changes no file for $args', async ({ args, option }) => {
+		const file = join(dir, 'dirty.nsi');
+		await writeFile(file, UNFORMATTED);
+		exit.mockImplementation((code: unknown) => {
+			throw new Error(`exit ${code}`);
+		});
+
+		const run = buildRoot().parseAsync(['check', '--write', ...args, file], { from: 'user' });
+		await expect(run).rejects.toThrow('exit 1');
+
+		expect(logger.warn).not.toHaveBeenCalled();
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain(`"${option}"`);
+		expect(message).not.toContain('\n');
+
+		expect(await readFile(file, 'utf8')).toBe(UNFORMATTED);
+	});
 });
 
 describe('check stdin', () => {
@@ -429,5 +452,20 @@ describe('check stdin', () => {
 		await buildRoot().parseAsync(['check', '--write'], { from: 'user' });
 
 		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('--write'));
+	});
+
+	it('exits 1 for an invalid option value', async () => {
+		vi.spyOn(shared, 'hasStdin').mockReturnValue(true);
+		vi.spyOn(shared, 'readStdin').mockResolvedValue(UNFORMATTED);
+		exit.mockImplementation((code: unknown) => {
+			throw new Error(`exit ${code}`);
+		});
+
+		const run = buildRoot().parseAsync(['check', '--print-width', '-5'], { from: 'user' });
+		await expect(run).rejects.toThrow('exit 1');
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('"--print-width"'));
+		expect(logger.start).not.toHaveBeenCalled();
 	});
 });
