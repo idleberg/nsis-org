@@ -408,6 +408,12 @@ describe('check action', () => {
 		{ args: ['--use-spaces', '--indent-size', '0'], option: '--indent-size' },
 		{ args: ['--indent-size', 'abc'], option: '--indent-size' },
 		{ args: ['--print-width', '-5'], option: '--print-width' },
+		{ args: ['--use-spaces', '--indent-size', '4.5'], option: '--indent-size' },
+		{ args: ['--indent-size', '4abc'], option: '--indent-size' },
+		{ args: ['--print-width', '80abc'], option: '--print-width' },
+		{ args: ['--print-width', '-0.5'], option: '--print-width' },
+		{ args: ['--print-width', '1e3'], option: '--print-width' },
+		{ args: ['--print-width='], option: '--print-width' },
 	])('exits 1 and changes no file for $args', async ({ args, option }) => {
 		const file = join(dir, 'dirty.nsi');
 		await writeFile(file, UNFORMATTED);

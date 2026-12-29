@@ -15,6 +15,14 @@ export type FormattingOptions = {
 	trim: boolean;
 };
 
+/**
+ * Unlike `Number.parseInt`, this doesn't drop what follows the first digits, and unlike `Number`, it
+ * doesn't read an empty value as 0. `rejectInvalidOptions` reports the `NaN`.
+ */
+function parseInteger(value: string): number {
+	return /^\d+$/.test(value) ? Number(value) : Number.NaN;
+}
+
 export function applyFormattingOptions(cmd: Command): Command {
 	return (
 		cmd
@@ -49,13 +57,13 @@ export function applyFormattingOptions(cmd: Command): Command {
 			.option(
 				'-i, --indent-size <number>',
 				'number of units per indentation level (only with --use-spaces)',
-				(value) => Number.parseInt(value, 10),
+				parseInteger,
 				2,
 			)
 			.option(
 				'-p, --print-width <number>',
 				'maximum line width before wrapping with line continuations (0 to disable)',
-				(value) => Number.parseInt(value, 10),
+				parseInteger,
 				120,
 			)
 			.option('-q, --single-quote', 'prefer single quotes instead of double quotes', false)

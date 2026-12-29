@@ -262,6 +262,12 @@ describe('format action', () => {
 		{ args: ['--use-spaces', '--indent-size', '0'], option: '--indent-size' },
 		{ args: ['--indent-size', 'abc'], option: '--indent-size' },
 		{ args: ['--print-width', '-5'], option: '--print-width' },
+		{ args: ['--use-spaces', '--indent-size', '4.5'], option: '--indent-size' },
+		{ args: ['--indent-size', '4abc'], option: '--indent-size' },
+		{ args: ['--print-width', '80abc'], option: '--print-width' },
+		{ args: ['--print-width', '-0.5'], option: '--print-width' },
+		{ args: ['--print-width', '1e3'], option: '--print-width' },
+		{ args: ['--print-width='], option: '--print-width' },
 	])('exits with code 1 and changes no file for $args', async ({ args, option }) => {
 		const file = join(dir, 'a.nsi');
 		await writeFile(file, UNFORMATTED);
@@ -279,6 +285,18 @@ describe('format action', () => {
 		expect(message).not.toContain('\n');
 
 		expect(await readFile(file, 'utf8')).toBe(UNFORMATTED);
+	});
+
+	it('does not wrap long lines with --print-width 0', async () => {
+		const file = join(dir, 'a.nsi');
+		const longLine = `File ${Array.from({ length: 20 }, (_, index) => `"file-${index}.txt"`).join(' ')}\n`;
+		await writeFile(file, longLine);
+
+		await buildRoot().parseAsync(['format', '--write', '--print-width', '0', file], { from: 'user' });
+		expect(await readFile(file, 'utf8')).toBe(longLine);
+
+		await buildRoot().parseAsync(['format', '--write', file], { from: 'user' });
+		expect(await readFile(file, 'utf8')).toContain('\\\n');
 	});
 
 	it('only warns about --indent-size 0 without --use-spaces', async () => {
