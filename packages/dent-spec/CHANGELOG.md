@@ -1,5 +1,12 @@
 # @nsis/dent-spec
 
+## 0.2.0
+
+### Minor Changes
+
+- 921b9f8: - `|` is joined only in the flag lists of `MessageBox`, `SetFileAttributes` and `CreateShortcut`, and must be printed as written everywhere else (§8.2)
+  - add cases for pipes in flag lists, pipes as separate arguments, and wrapping after a separate pipe
+
 ## 0.1.1
 
 ### Patch Changes

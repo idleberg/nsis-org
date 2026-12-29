@@ -1,5 +1,23 @@
 # @nsis/dent-cli
 
+## 0.11.0
+
+### Minor Changes
+
+- 1aded12: require Node 22.12.0 or later. The CLI already crashed on startup with Node 20
+
+### Patch Changes
+
+- 1aded12: a folder that can't be read doesn't end the run, and a file inside it is reported with the real reason instead of "No file matches"
+- 1aded12: - piped output is no longer cut off when `format` or `check` exit with an error code
+  - stop quietly when the reader of a pipe closes early, e.g. `dent format script.nsi | head`
+- 1aded12: test: set line endings explicitly, so the tests no longer depend on the platform default
+- 7ff46be: keep going when a file cannot be read"
+- f255569: a file that can't be written doesn't end the run
+- 1aded12: reject malformed values for `--indent-size` and `--print-width`, such as `4.5` or `80abc`, instead of dropping everything after the first digits
+- Updated dependencies [921b9f8]
+  - @nsis/dent@0.18.0
+
 ## 0.10.7
 
 ### Patch Changes
