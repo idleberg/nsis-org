@@ -193,6 +193,63 @@ describe('check action', () => {
 		expect(exit.mock.calls[0]).toEqual([2]);
 	});
 
+	it('does not end in a success line when every file fails', async () => {
+		const file = join(dir, 'broken.nsi');
+		await writeFile(file, UNPARSEABLE);
+
+		await buildRoot().parseAsync(['check', file], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenCalledTimes(1);
+		expect(logger.info).toHaveBeenCalledWith(
+			expect.stringMatching(/^Completed in \d+ms\. Found formatting issues in 0 files, 1 failed\.$/),
+		);
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it('says that nothing was processed when every file is skipped', async () => {
+		const file = join(dir, 'readme.txt');
+		await writeFile(file, 'hello');
+
+		await buildRoot().parseAsync(['check', file], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenCalledTimes(1);
+		expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/^Completed in \d+ms\. No files processed\.$/));
+		expect(exit).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['already formatted', FORMATTED, '0 files'],
+		['not formatted', UNFORMATTED, '1 file'],
+	])('mentions the failure when one file is %s and another fails', async (_, contents, issues) => {
+		const file = join(dir, 'a.nsi');
+		const bad = join(dir, 'broken.nsi');
+		await writeFile(file, contents);
+		await writeFile(bad, UNPARSEABLE);
+
+		await buildRoot().parseAsync(['check', file, bad], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenLastCalledWith(
+			expect.stringContaining(`Found formatting issues in ${issues}, 1 failed.`),
+		);
+		expect(exit.mock.calls[0]).toEqual([2]);
+	});
+
+	it.each([
+		['every file is formatted', [FORMATTED, FORMATTED], 'All 2 files formatted correctly.'],
+		['some files have issues', [FORMATTED, UNFORMATTED], 'Found formatting issues in 1 of 2 files.'],
+	])('ends in a success line when %s', async (_, contents, summary) => {
+		const files = contents.map((_, index) => join(dir, `${index}.nsi`));
+		await Promise.all(files.map((file, index) => writeFile(file, contents[index] as string)));
+
+		await buildRoot().parseAsync(['check', ...files], { from: 'user' });
+
+		expect(logger.success).toHaveBeenCalledTimes(1);
+		expect(logger.success).toHaveBeenCalledWith(expect.stringContaining(summary));
+	});
+
 	it('prints a unified diff with --diff', async () => {
 		const file = join(dir, 'dirty.nsi');
 		await writeFile(file, UNFORMATTED);

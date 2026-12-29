@@ -168,6 +168,73 @@ describe('format action', () => {
 		expect(exit).toHaveBeenCalledWith(2);
 	});
 
+	it('does not end in a success line when every file fails with --write', async () => {
+		const file = join(dir, 'broken.nsi');
+		await writeFile(file, UNPARSEABLE);
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
+		await buildRoot().parseAsync(['format', '--write', file], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenCalledTimes(1);
+		expect(logger.info).toHaveBeenCalledWith(
+			expect.stringMatching(/^Completed in \d+ms\. Formatted 0 files, 1 failed\.$/),
+		);
+		expect(exit).toHaveBeenCalledWith(2);
+	});
+
+	it('says that nothing was processed when every file is skipped with --write', async () => {
+		const file = join(dir, 'readme.txt');
+		await writeFile(file, 'hello');
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
+		await buildRoot().parseAsync(['format', '--write', file], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenCalledTimes(1);
+		expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/^Completed in \d+ms\. No files processed\.$/));
+		expect(exit).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['already formatted', FORMATTED, '0 files'],
+		['not formatted', UNFORMATTED, '1 file'],
+	])('mentions the failure when one file is %s and another fails with --write', async (_, contents, formatted) => {
+		const file = join(dir, 'a.nsi');
+		const bad = join(dir, 'broken.nsi');
+		await writeFile(file, contents);
+		await writeFile(bad, UNPARSEABLE);
+
+		const exit = vi
+			.spyOn(process, 'exit')
+			.mockImplementation((() => undefined) as (code?: string | number | null) => never);
+
+		await buildRoot().parseAsync(['format', '--write', file, bad], { from: 'user' });
+
+		expect(logger.success).not.toHaveBeenCalled();
+		expect(logger.info).toHaveBeenLastCalledWith(expect.stringContaining(`Formatted ${formatted}, 1 failed.`));
+		expect(exit).toHaveBeenCalledWith(2);
+	});
+
+	it.each([
+		['every file is formatted', [FORMATTED, FORMATTED], 'All 2 files already formatted.'],
+		['some files are not formatted', [FORMATTED, UNFORMATTED], 'Formatted 1 of 2 files.'],
+	])('ends in a success line when %s with --write', async (_, contents, summary) => {
+		const files = contents.map((_, index) => join(dir, `${index}.nsi`));
+		await Promise.all(files.map((file, index) => writeFile(file, contents[index] as string)));
+
+		await buildRoot().parseAsync(['format', '--write', ...files], { from: 'user' });
+
+		expect(logger.success).toHaveBeenCalledTimes(1);
+		expect(logger.success).toHaveBeenCalledWith(expect.stringContaining(summary));
+	});
+
 	it('exits with code 2 when a pattern matches nothing', async () => {
 		const exit = vi
 			.spyOn(process, 'exit')

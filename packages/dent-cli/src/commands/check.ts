@@ -107,12 +107,20 @@ async function runCheck(patterns: string[], options: CheckOptions): Promise<void
 	);
 
 	const total = drifted.length + unchanged;
-	const summary =
-		drifted.length === 0
-			? `All ${total} ${total === 1 ? 'file' : 'files'} formatted correctly.`
-			: `Found formatting issues in ${drifted.length} of ${total} ${total === 1 ? 'file' : 'files'}.`;
 
-	logger.success(`Completed in ${duration}ms. ${summary}`);
+	if (failures > 0) {
+		const issues = `${drifted.length} ${drifted.length === 1 ? 'file' : 'files'}`;
+		logger.info(`Completed in ${duration}ms. Found formatting issues in ${issues}, ${failures} failed.`);
+	} else if (total === 0) {
+		logger.info(`Completed in ${duration}ms. No files processed.`);
+	} else {
+		const summary =
+			drifted.length === 0
+				? `All ${total} ${total === 1 ? 'file' : 'files'} formatted correctly.`
+				: `Found formatting issues in ${drifted.length} of ${total} ${total === 1 ? 'file' : 'files'}.`;
+
+		logger.success(`Completed in ${duration}ms. ${summary}`);
+	}
 
 	// A file that could not be read or parsed was never checked at all, and one that could not be
 	// written was not fixed, so either outranks "found formatting issues".

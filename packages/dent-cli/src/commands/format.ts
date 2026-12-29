@@ -85,11 +85,20 @@ async function runFormat(patterns: string[], options: FormatOptions): Promise<vo
 
 	if (options.write) {
 		const total = numFormatted + numUnchanged;
-		const summary =
-			numFormatted === 0
-				? `All ${total} ${total === 1 ? 'file was' : 'files'} already formatted.`
-				: `Formatted ${numFormatted} of ${total} ${total === 1 ? 'file' : 'files'}.`;
-		logger.success(`Completed in ${duration}ms. ${summary}`);
+
+		if (failures > 0) {
+			const formatted = `${numFormatted} ${numFormatted === 1 ? 'file' : 'files'}`;
+			logger.info(`Completed in ${duration}ms. Formatted ${formatted}, ${failures} failed.`);
+		} else if (total === 0) {
+			logger.info(`Completed in ${duration}ms. No files processed.`);
+		} else {
+			const summary =
+				numFormatted === 0
+					? `All ${total} ${total === 1 ? 'file was' : 'files'} already formatted.`
+					: `Formatted ${numFormatted} of ${total} ${total === 1 ? 'file' : 'files'}.`;
+
+			logger.success(`Completed in ${duration}ms. ${summary}`);
+		}
 	}
 
 	if (failures > 0) {
