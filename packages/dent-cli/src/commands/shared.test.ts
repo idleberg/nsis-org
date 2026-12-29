@@ -86,12 +86,12 @@ describe('resolveFiles', () => {
 
 	it('returns a pattern that matches nothing as unmatched', async () => {
 		const pattern = join(dir, '*.nope');
-		expect(await resolveFiles([pattern])).toEqual({ files: [], unmatched: [pattern] });
+		expect(await resolveFiles([pattern])).toEqual({ files: [], unmatched: [pattern], failed: new Map() });
 	});
 
 	it('returns a missing file as unmatched', async () => {
 		const file = join(dir, 'missing.nsi');
-		expect(await resolveFiles([file])).toEqual({ files: [], unmatched: [file] });
+		expect(await resolveFiles([file])).toEqual({ files: [], unmatched: [file], failed: new Map() });
 	});
 
 	it('expands a directory to *.nsi and *.nsh files inside it', async () => {

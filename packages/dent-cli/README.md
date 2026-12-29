@@ -62,7 +62,7 @@ Run `dent --help` to list sub-commands, or `dent <command> --help` for command-s
 | ---- | ------------------------------------------------------------- |
 | `0`  | Success                                                       |
 | `1`  | `check` found formatting issues or an option value is invalid |
-| `2`  | A file couldn't be found, read, parsed or written             |
+| `2`  | A file or folder couldn't be found, read, parsed or written   |
 
 An invalid `--eol` or `--comment-style` only prints a warning.
 

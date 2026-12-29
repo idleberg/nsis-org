@@ -171,6 +171,53 @@ describe('check action', () => {
 		expect(process.exitCode).toBe(2);
 	});
 
+	it.skipIf(process.platform === 'win32')('reports a folder it cannot read and checks the rest', async () => {
+		const locked = join(dir, 'locked');
+		const normal = join(dir, 'b.nsi');
+		await mkdir(locked);
+		await writeFile(normal, UNFORMATTED);
+		await chmod(locked, 0o000);
+
+		await buildRoot().parseAsync(['check', locked, normal], { from: 'user' });
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toMatch(/locked.*EACCES/);
+		expect(message).not.toContain('\n');
+
+		expect(logger.warn).toHaveBeenCalledTimes(1);
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/b\.nsi.* has issues/));
+		expect(logger.info).toHaveBeenLastCalledWith(
+			expect.stringContaining('Found formatting issues in 1 file, 1 failed.'),
+		);
+		expect(process.exitCode).toBe(2);
+	});
+
+	it.skipIf(process.platform === 'win32').each([
+		['a folder', ''],
+		['a file in a folder', 'a.nsi'],
+		['a pattern in a folder', '*.nsi'],
+	])('gives the reason when the only input is %s it cannot read', async (_, name) => {
+		const locked = join(dir, 'locked');
+		await mkdir(locked);
+		await writeFile(join(locked, 'a.nsi'), FORMATTED);
+		await chmod(locked, 0o000);
+
+		await buildRoot().parseAsync(['check', join(locked, name)], { from: 'user' });
+		await chmod(locked, 0o755);
+
+		expect(logger.error).toHaveBeenCalledTimes(1);
+		const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+		expect(message).toContain(join(locked, name));
+		expect(message).toContain('EACCES');
+		expect(message).not.toContain('\n');
+
+		expect(logger.info).toHaveBeenLastCalledWith(
+			expect.stringContaining('Found formatting issues in 0 files, 1 failed.'),
+		);
+		expect(process.exitCode).toBe(2);
+	});
+
 	it.each([
 		['its parent folder', ''],
 		['a pattern', '*.nsi'],

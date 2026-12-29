@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
@@ -154,6 +154,28 @@ describe('format action', () => {
 		expect(await readFile(normal, 'utf8')).toBe(onDisk);
 		expect(process.exitCode).toBe(2);
 	});
+
+	it.skipIf(process.platform === 'win32')(
+		'reports a folder it cannot read and formats the rest with --write',
+		async () => {
+			const locked = join(dir, 'locked');
+			const normal = join(dir, 'b.nsi');
+			await mkdir(locked);
+			await writeFile(normal, UNFORMATTED);
+			await chmod(locked, 0o000);
+
+			await buildRoot().parseAsync(['format', '--write', locked, normal], { from: 'user' });
+
+			expect(logger.error).toHaveBeenCalledTimes(1);
+			const message = String(vi.mocked(logger.error).mock.calls[0]?.[0]);
+			expect(message).toMatch(/locked.*EACCES/);
+			expect(message).not.toContain('\n');
+
+			expect(await readFile(normal, 'utf8')).toBe(FORMATTED);
+			expect(logger.info).toHaveBeenLastCalledWith(expect.stringContaining('Formatted 1 file, 1 failed.'));
+			expect(process.exitCode).toBe(2);
+		},
+	);
 
 	it('does not end in a success line when every file fails with --write', async () => {
 		const file = join(dir, 'broken.nsi');

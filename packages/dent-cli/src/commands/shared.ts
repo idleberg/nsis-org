@@ -64,29 +64,46 @@ export function dentOptionsFrom(options: FormattingOptions): DentOptions {
 	};
 }
 
+// What `stat` reports for a path that doesn't exist. The last one is typical of a long `{a,b,…}` pattern.
+const NOT_FOUND = ['ENOENT', 'ENOTDIR', 'ENAMETOOLONG'];
+
 /**
  * Expands every pattern on the command line. A pattern that matches nothing is returned in
- * `unmatched`, so a renamed or misspelled script fails the run instead of being dropped.
+ * `unmatched`, so a renamed or misspelled script fails the run instead of being dropped. One that
+ * cannot be read, e.g. a folder without permission to list it, is returned in `failed` with the
+ * reason.
  */
-export async function resolveFiles(patterns: string[]): Promise<{ files: string[]; unmatched: string[] }> {
+export async function resolveFiles(
+	patterns: string[],
+): Promise<{ files: string[]; unmatched: string[]; failed: Map<string, unknown> }> {
 	const files = new Set<string>();
 	const unmatched: string[] = [];
+	const failed = new Map<string, unknown>();
 
 	for (const pattern of patterns) {
-		const stats = await stat(pattern).catch(() => null);
 		let matches: string[];
 
-		if (stats === null) {
-			matches = await Array.fromAsync(glob(pattern, { cwd: process.cwd() }));
-		} else if (stats.isDirectory()) {
-			const names = await readdir(pattern);
-			matches = names
-				.filter((name) => name.endsWith('.nsi') || name.endsWith('.nsh'))
-				.map((name) => join(pattern, name));
-		} else {
-			// A path that exists is used as written: read as a glob, a name like `My [App].nsi`
-			// would match nothing.
-			matches = [pattern];
+		try {
+			const statsOrError = await stat(pattern).catch((error: NodeJS.ErrnoException) => error);
+
+			if (statsOrError instanceof Error) {
+				matches = await Array.fromAsync(glob(pattern, { cwd: process.cwd() }));
+
+				// `glob` skips what it cannot read, so only `stat` knows the reason.
+				if (matches.length === 0 && !NOT_FOUND.includes(statsOrError.code ?? '')) throw statsOrError;
+			} else if (statsOrError.isDirectory()) {
+				const names = await readdir(pattern);
+				matches = names
+					.filter((name) => name.endsWith('.nsi') || name.endsWith('.nsh'))
+					.map((name) => join(pattern, name));
+			} else {
+				// A path that exists is used as written: read as a glob, a name like `My [App].nsi`
+				// would match nothing.
+				matches = [pattern];
+			}
+		} catch (error) {
+			failed.set(pattern, error);
+			continue;
 		}
 
 		if (matches.length === 0) {
@@ -98,7 +115,7 @@ export async function resolveFiles(patterns: string[]): Promise<{ files: string[
 		}
 	}
 
-	return { files: [...files], unmatched };
+	return { files: [...files], unmatched, failed };
 }
 
 const BOM = '\uFEFF';
@@ -140,9 +157,9 @@ export async function loadScript(file: string): Promise<string | null> {
 /**
  * Runs `onFile` for every file that could be read and parsed. When reading, parsing or `onFile`
  * itself fails, e.g. on a file that cannot be written, `onError` gets the error and the run
- * continues.
+ * continues. `onError` also gets every input that could not be read, e.g. a locked folder.
  *
- * Returns the number of files that failed alongside the duration. Failures have to surface in
+ * Returns the number of files and inputs that failed alongside the duration. Failures have to surface in
  * the exit code: a file that cannot be parsed produces no output at all, so exiting 0 would be
  * indistinguishable from formatting it to nothing.
  */
@@ -152,19 +169,23 @@ export async function processFiles(
 	onFile: (file: string, result: string | null, rawContents: string, duration: number) => Promise<void> | void,
 	onError: (file: string, error: unknown, duration: number) => void,
 ): Promise<{ duration: number; failures: number }> {
-	const { files, unmatched } = await resolveFiles(patterns);
+	const { files, unmatched, failed } = await resolveFiles(patterns);
 
 	for (const pattern of unmatched) {
 		logger.error(`No file matches ${blue(pattern)}.`);
 	}
 
-	if (files.length === 0) {
+	for (const [pattern, error] of failed) {
+		onError(pattern, error, 0);
+	}
+
+	if (files.length === 0 && failed.size === 0) {
 		logger.error('No valid input files provided, exiting.');
 		process.exit(2);
 	}
 
 	const outerStartTime = performance.now();
-	let failures = unmatched.length;
+	let failures = unmatched.length + failed.size;
 
 	for (const file of files) {
 		const startTime = performance.now();
