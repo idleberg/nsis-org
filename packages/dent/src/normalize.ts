@@ -4,20 +4,29 @@ import { builtinDefines, builtinLangStrings, builtinVariables } from './canonica
 
 const arithmeticInstructions = new Set(['intop', 'intptrop']);
 
+/** The only instructions that take a `|`-separated flag list; elsewhere `|` is an ordinary argument (§8.2). */
+const flagListInstructions = new Set(['createshortcut', 'messagebox', 'setfileattributes']);
+
 export function normalizeInstructionArgs(args: string[], keyword: string, singleQuote: boolean): string[] {
 	const kwLower = keyword.toLowerCase();
 	const instrParams = instructionParameters.get(kwLower);
-	const isArithmetic = arithmeticInstructions.has(kwLower);
-	const split = isArithmetic ? splitArithmeticTokens(args) : splitPipeTokens(args);
-	return split.map((arg) => normalizeArg(arg, instrParams, singleQuote));
+	let tokens = args;
+
+	if (arithmeticInstructions.has(kwLower)) {
+		tokens = splitArithmeticTokens(args);
+	} else if (flagListInstructions.has(kwLower)) {
+		tokens = splitPipeTokens(args);
+	}
+
+	return tokens.map((arg) => normalizeArg(arg, instrParams, singleQuote));
 }
 
-export function isArithmeticKeyword(keyword: string): boolean {
-	return arithmeticInstructions.has(keyword.toLowerCase());
+export function takesFlagList(keyword: string): boolean {
+	return flagListInstructions.has(keyword.toLowerCase());
 }
 
 export function joinInstructionArgs(args: string[], keyword: string): string {
-	return isArithmeticKeyword(keyword) ? args.join(' ') : joinWithCompactPipes(args);
+	return takesFlagList(keyword) ? joinWithCompactPipes(args) : args.join(' ');
 }
 
 export function normalizeQuotes(arg: string, singleQuote: boolean): string {

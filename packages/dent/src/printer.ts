@@ -3,7 +3,7 @@ import { ensureBlankAroundBlocks, trimAndCollapseBlanks } from './blank-lines.ts
 import { canonicalCasing } from './canonical-casing.ts';
 import { canonicalIncludes } from './canonical-includes.ts';
 import { builtinDefines } from './canonical-variables.ts';
-import { groupPipes, isArithmeticKeyword, joinInstructionArgs, normalizeInstructionArgs } from './normalize.ts';
+import { groupPipes, joinInstructionArgs, normalizeInstructionArgs, takesFlagList } from './normalize.ts';
 import { rules } from './rules.ts';
 
 export type CommentStyle = 'hash' | 'semi';
@@ -153,12 +153,11 @@ function printInstruction(node: InstructionNode, level: number, options: Printer
 	const kwLower = node.keyword.toLowerCase();
 	const keyword =
 		canonicalCasing.get(kwLower) ?? canonicalIncludes.get(kwLower) ?? builtinDefines.get(kwLower) ?? node.keyword;
-	const isArithmetic = isArithmeticKeyword(kwLower);
 	const args = normalizeInstructionArgs(node.args, node.keyword, options.singleQuote);
 	const indent = indentStr(level, options);
 	const trailing = node.comment ? printTrailingComment(node.comment, options) : undefined;
 
-	return wrapInstruction(keyword, args, trailing, indent, isArithmetic, options);
+	return wrapInstruction(keyword, args, trailing, indent, options);
 }
 
 function printTrailingComment(comment: Comment, options: PrinterOptions): string {
@@ -180,7 +179,6 @@ function wrapInstruction(
 	args: string[],
 	trailingComment: string | undefined,
 	indent: string,
-	isArithmetic: boolean,
 	options: PrinterOptions,
 ): string {
 	// Print width 0 disables wrapping: the same line builder with no limit.
@@ -196,7 +194,7 @@ function wrapInstruction(
 	const resultLines: string[] = [];
 	let current = `${indent}${keyword}`;
 
-	for (const arg of isArithmetic ? args : groupPipes(args)) {
+	for (const arg of takesFlagList(keyword) ? groupPipes(args) : args) {
 		const candidate = `${current} ${arg}`;
 		if (width(candidate) + 2 > maxWidth && width(current) > width(indent)) {
 			resultLines.push(`${current} \\`);

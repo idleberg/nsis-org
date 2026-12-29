@@ -296,13 +296,21 @@ Examples: `cases/parameters/global-switches`, `cases/parameters/instruction-scop
 
 ### 8.2 Pipe-separated arguments
 
-Outside quotes, a `|` merges with the arguments on either side of it: the spaces around it are
-removed, so `MB_OK | MB_ICONSTOP` becomes `MB_OK|MB_ICONSTOP`. This applies to every instruction
-except those in §8.3, not only to `MessageBox` flag lists, and the neighbours may be quoted
+For `MessageBox`, `SetFileAttributes` and `CreateShortcut`, which take a `|`-separated flag list,
+a `|` outside quotes merges with the arguments on either side of it: the spaces around it are
+removed, so `MB_OK | MB_ICONSTOP` becomes `MB_OK|MB_ICONSTOP`. The neighbours may be quoted
 strings or `${…}` groups. A `|` inside a quoted string is left alone. The merged group counts as
 one argument, so line wrapping (§10) never breaks it.
 
-Examples: `cases/arguments/pipes`.
+After every other keyword except those in §8.3, compiler commands and macros included, `|` is not
+special and MUST be printed as written: `a | b` stays three arguments, separated by single spaces,
+and `a|b` stays one.
+
+> **Note:** Elsewhere the spaces carry meaning. To makensis, `!if 0 || 1` is true and `!if 0||1`
+> is false, and `!insertmacro M a | b` passes three arguments where `a|b` passes one.
+
+Examples: `cases/arguments/pipes`, `cases/arguments/pipes-in-flag-lists`,
+`cases/arguments/pipes-as-arguments`.
 
 ### 8.3 Arithmetic arguments
 
@@ -341,7 +349,7 @@ greedily: arguments are added to the current fragment for as long as it, plus th
 of ` \`, fits within `print_width`, and the next argument starts a new fragment. The two columns
 are reserved on every fragment, the last included. The keyword always stays
 on the first line, and an argument is never split internally, so a single long argument may
-exceed `print_width`. Values joined by `|` (§8.2) form a single argument, so they are never
+exceed `print_width`. Flags joined by `|` (§8.2) form a single argument, so they are never
 broken apart and keep their compact form when a line is wrapped.
 
 Width is counted in Unicode code points, and a tab counts as one.
@@ -356,8 +364,9 @@ A trailing comment does not count toward the width: a line whose code fits withi
 is not wrapped, however long its comment. When a line is wrapped, the comment stays attached to
 the last fragment.
 
-Examples: `cases/wrapping/print-width`, `cases/wrapping/pipes`, `cases/wrapping/disabled`,
-`cases/wrapping/code-points`, `cases/wrapping/trailing-comments`.
+Examples: `cases/wrapping/print-width`, `cases/wrapping/pipes`,
+`cases/wrapping/pipes-as-arguments`, `cases/wrapping/disabled`, `cases/wrapping/code-points`,
+`cases/wrapping/trailing-comments`.
 
 ## 11. Comments
 

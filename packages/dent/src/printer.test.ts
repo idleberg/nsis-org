@@ -336,10 +336,10 @@ test('Multiple spaced pipe flags are collapsed', () => {
 	expect(result).toBe('MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Sure?"\n');
 });
 
-test('Compiler directive spaced pipe is collapsed', () => {
+test('Compiler directive spaced pipe stays spaced', () => {
 	const { format } = createFormatter();
 	const result = format('!if A | B\n');
-	expect(result).toBe('!if A|B\n');
+	expect(result).toBe('!if A | B\n');
 });
 
 test('Asymmetric pipe spacing is normalised to compact (pipe attached to right)', () => {
